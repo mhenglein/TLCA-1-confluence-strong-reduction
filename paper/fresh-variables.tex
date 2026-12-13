@@ -1,0 +1,206 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{tlca}
+\hypersetup{pdftitle={How much eta is enough?},
+  pdfsubject={A fresh-variable criterion and a repair for strong SKI reduction}}
+\begin{document}
+\leaf{Strong/David/Peak.lean}
+\titleline{How much eta is enough?}{%
+\textbf{One fresh name per term suffices.} In a variant of Ren\'e David's auxiliary reduction,
+a bracket need only return \(f\) on input \(f\,x\) for one fresh variable \(x\) chosen for \(f\).
+Even two terms that join can have no successful name in common. The system is confluent
+and can reproduce every original strong step by a directed path.}
+
+\heading{1. A fork that exposes the problem}
+Terms are variables numbered from zero, \(\I,\K,\Scomb\) and applications.
+Application associates to the left. Write \(x\fresh t\) if \(x\) does not occur in \(t\).
+The ordinary contractions are
+\panel{\I\,a\step a\qquad \K\,a\,b\step a\qquad
+       \Scomb\,a\,b\,c\step a\,c\,(b\,c).}
+
+The standard bracket \(\br{x}t\) returns \(\K\,t\) if \(x\fresh t\), \(\I\) if \(t=x\),
+and \(f\) if \(t=f\,x\) with \(x\fresh f\). Otherwise \(t=a\,b\) and the result is
+\(\Scomb\,(\br{x}a)\,(\br{x}b)\). The third clause is the eta shortcut.
+Strong reduction closes the ordinary steps under application on both sides
+and under this bracket. Write \(\simeq\) for conversion by a finite zigzag of strong steps.
+
+Let \(\B{x}\) omit the eta shortcut everywhere. In Definitions 9 and 10 of \david,
+use \(\B{x}\) in the bracket rule. Add the contractions called merge and shrink below.
+\panel{\Scomb\,(\K\,a)\,(\K\,b)\step\K\,(a\,b)
+       \qquad \Scomb\,(\K\,a)\,\I\step a.}
+
+Use both application contexts as in the manuscript. Take distinct variables \(x,y\)
+and put \(P=\Scomb\,(\K\,\I)\,(\Scomb\,(\K\,y)\,\I)\). There are two paths.
+\panel{P\step\Scomb\,(\K\,y)\,\I\step y
+       \qquad P\step \Scomb\,(\K\,\I)\,y.}
+
+Since \(P=\B{x}(\I\,(y\,x))\), the left path lifts \(\I\,(y\,x)\step y\,x\)
+under \(\B{x}\), then shrinks. The right path shrinks inside \(P\).
+Both ends are normal. No \(\B{x}\) can produce a variable, so the right endpoint
+cannot be a bracket output. It has too few arguments to contract \(\Scomb\),
+neither extra rule applies and its proper subterms are normal. In particular, \(\K\,\I\) can only be a plain bracket of \(\I\).
+Yet the endpoints agree when applied to \(x\).
+\panel{\Scomb\,(\K\,\I)\,y\,x\step\K\,\I\,x\,(y\,x)
+       \step\I\,(y\,x)\step y\,x.}
+
+This failure concerns the contextual auxiliary rules. The original \question\
+holds. The \source{notes/david-peak.md}{counterexample note} explains the reading
+of the two deposits. The typeset article was unavailable for comparison.
+
+\leaf{Strong/JoinCriterion.lean}
+\heading{2. When a fresh argument can be cancelled}
+Write \(a\many b\) for a path of zero or more steps in a relation \(R\).
+Write \(a\meets b\) when the two terms have a common reduct. Confluence means
+that any two paths starting at the same term have endpoints that meet this way.
+Write \(\approx\) for conversion by \(R\).
+
+\claim{Theorem 1}Suppose \(R\) can perform the three ordinary contractions by
+finite paths. Paths must be preserved by application on either side,
+and each \(R\) step must respect \(\simeq\).
+Then the following are equivalent.
+\begin{enumerate}
+\setlength{\itemsep}{2pt}
+\item \(R\) is confluent and \(\approx\) coincides with \(\simeq\).
+\item For all \(f,g\) and all \(x\) fresh for both,
+      \(f\,x\meets g\,x\) implies \(f\meets g\).
+\item For each \(f,g\) there exists an \(x\) fresh for both for which that implication holds.
+\end{enumerate}
+
+If the equations are already known to agree, this characterizes confluence alone.
+\panel{R\text{ confluent}\quad\Longleftrightarrow\quad
+       \forall f,g\ \forall x\fresh f,g,\quad
+       ( f\,x\meets g\,x\ \Longrightarrow\ f\meets g ).}
+
+The test still quantifies over all pairs, so it gives no finite decision procedure.
+Condition 3 chooses a single name for each pair. It asks for an implication
+about directed joins. An equation by itself need not give a join.
+
+\topic{Proof}
+Under condition 1, \(f\,x\meets g\,x\) implies \(f\,x\simeq g\,x\).
+Abstract \(x\) on both sides. Eta gives \(f\simeq g\), hence \(f\approx g\).
+Confluence turns a zigzag into a join by induction on the zigzag.
+This gives 2. Infinitely many variables give \(2\Rightarrow3\).
+
+For \(3\Rightarrow1\), use transitivity elimination in \minari\
+(Theorem 3.4.2) and adapt his Lemma 4.1. Every strong equation has a proof
+using reflexivity, application, reversing a head contraction on either side
+and cancelling a fresh argument. A head contraction is an ordinary contraction
+possibly followed by extra arguments. The path assumptions cover all these cases.
+
+Prove by induction that both sides of any such proof meet under \(R\)
+after \emph{any} simultaneous substitution \(\sigma\).
+Reflexivity, application and head cases use the path assumptions.
+For cancellation the premise compares \(f\,x\) with \(g\,x\), where \(x\fresh f,g\).
+Apply 3 to \(\sigma f,\sigma g\), obtaining \(y\).
+Change \(\sigma\) just at \(x\) to give \(y\). The induction hypothesis gives
+\((\sigma f)\,y\meets(\sigma g)\,y\), so cancellation gives
+\(\sigma f\meets\sigma g\). We never rename an \(R\) path.
+
+The identity substitution now gives a join for every strong equation.
+Hence \(\simeq\) implies \(\approx\). The reverse follows from soundness.
+The ends of any \(R\) fork satisfy \(\simeq\) and therefore meet.
+\hfill\(\square\)
+
+\smallnote{The Lean proof uses Minari's elimination theorem.
+It assumes neither confluence theorem for the original system.}
+
+\leaf{Strong/BracketPolicy.lean}
+\heading{3. Repairing only the outer bracket}
+A bracket policy \(A\) chooses one output for each variable \(x\) and term \(t\).
+It can use any applicable \(\K,\I\) or eta clause from Section 1.
+At any application it may instead use \(\Scomb\) with two recursively permitted
+outputs, even when an optimization would apply.
+These choices need not agree across different inputs.
+
+Use \(\A{x}\) on both ends of every lifted step. Keep both application contexts,
+the ordinary contractions, merge and shrink. Call this system \(R(A)\).
+
+\claim{Theorem 2}Every such policy gives exactly the strong equations.
+No eta assumption is needed for this claim.
+
+\textbf{Proof.} Every permitted output \(u\) for \(t\) over \(x\) omits \(x\)
+and satisfies \(u\,x\many t\) using ordinary steps. Both facts follow by
+induction on the choice. In the original strong system, lifting the path
+under \(\br{x}\) gives a path from \(u\) to \(\br{x}t\).
+
+In \(R(A)\) there is also a path from \(u\) to \(\br{x}t\).
+First optimize the children of each \(\Scomb\) node.
+Apply merge if both are constant, or shrink if eta applies.
+Otherwise the \(\Scomb\) result already agrees.
+
+Consequently a lifted step transfers in either direction as a zigzag.
+Change the brackets at both ends using these paths and lift the inner
+zigzag with the destination bracket. Merge and shrink hold strongly
+by applying to a fresh variable, contracting and abstracting again.
+This proves the claim by induction and extends David's Theorem 12.
+\hfill\(\square\)
+
+\topic{One eta test per bracket invocation}
+Suppose \(\A{x}(f\,x)=f\) whenever \(x\fresh f\).
+If \(f\,x\) and \(g\,x\) meet at \(d\), lift both paths with \(\A{x}\).
+For \(x\fresh f,g\) they start at \(f,g\) and end at \(\A{x}d\).
+Theorems 1 and 2 give confluence. One concrete policy is
+\panel{\A{x}t=\begin{cases}
+         f & \text{if }t=f\,x\text{ and }x\fresh f,\\
+         \B{x}t & \text{otherwise.}
+       \end{cases}}
+
+On a failed test, the whole term goes to the plain algorithm. Compare
+the two inputs from Section 1, where \(x\fresh y\).
+\panel{\begin{array}{l@{\qquad}ccc}
+\text{Input}&\text{Plain } B&\text{Outer } A&\text{Standard }[x]\\
+\I\,(y\,x)& P & P & \Scomb\,(\K\,\I)\,y\\
+y\,x&\Scomb\,(\K\,y)\,\I& y& y
+\end{array}}
+
+Lean identifies \(R(B)\) step for step with the contextual Definition 10
+relation. It fails the fresh test. In \(R(A)\), lifting the last path in
+Section 1 reduces \(\Scomb\,(\K\,\I)\,y\) to \(y\).
+Changing the bracket in rule 4 repairs the fork and preserves the equations.
+
+\leaf{Strong/OneName.lean}
+\heading{4. One chosen name per term}
+\claim{Theorem 3}It suffices that for each \(f\) there is some \(z\fresh f\)
+with \(\A{z}(f\,z)=f\). Every strong step can then be carried out by
+a finite \(R(A)\) path. Confluence follows using the verified development
+proof for strong reduction.
+
+\textbf{Proof.} Prove the simulation after any substitution \(\sigma\)
+by induction on the strong step. Ordinary steps and application are immediate.
+For the lifted case let the inner step be \(u\step v\).
+Put \(F=\sigma(\br{x}u)\) and \(G=\sigma(\br{x}v)\).
+Pick a successful name \(z\) for \(F\) alone. It is also fresh for \(G\).
+Strong steps introduce no new variables, and substitution preserves inclusion
+of variable sets.
+
+Let \(\tau\) agree with \(\sigma\) except that it sends \(x\) to \(z\).
+Then \(F=\br{z}(\tau u)\) and \(G=\br{z}(\tau v)\).
+These identities follow by \source{Strong/David/Substitution.lean}{induction on bracket formation}.
+No image of another variable occurring in \(u\) or \(v\) can contain \(z\).
+
+Apply \(F\) to \(z\), then use the induction hypothesis under \(\tau\).
+This gives \(F\,z\many\tau u\many\tau v\).
+Lift with \(A\) and optimize the result as in Theorem 2.
+\panel{F=\A{z}(F\,z)\many \A{z}(\tau v)\many\br{z}(\tau v)=G.}
+
+The target never has to accept \(z\).
+The ends of any \(R(A)\) fork satisfy \(\simeq\). Use the
+\source{Strong/David.lean}{repaired development proof} to find a strong
+join and simulate both paths. The simulation itself uses neither confluence proof.
+\hfill\(\square\)
+
+\topic{A join without a shared successful name}
+Use eta only for the index just above the largest variable in \(f\),
+or zero if \(f\) is closed. Use \(B\) elsewhere.
+Take \(y,w\) of indices 0 and 1, and \(F=\Scomb\,(\K\,\I)\,(\K\,y\,w)\).
+The successful indices for \(F\) and \(y\) are 2 and 1 respectively.
+With \(z\) of index 2, lift the first line to get the first path in the second.
+\panel{\begin{aligned}
+F\,z&\step\K\,\I\,z\,(\K\,y\,w\,z)\step\I\,(\K\,y\,w\,z)\step\K\,y\,w\,z\step y\,z\\
+F&\many\Scomb\,(\K\,y)\,\I\step y.
+\end{aligned}}
+
+The final shrink removes the extra \(\Scomb\) left by the wrong name for \(y\).
+This proves sufficiency. Necessity remains open here.
+\input{references.tex}
+\lastleaf
+\end{document}

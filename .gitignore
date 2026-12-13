@@ -9,6 +9,8 @@ output/
 __pycache__/
 *.pyc
 *.pdf
+!/paper/strong-reduction.pdf
+!/paper/fresh-variables.pdf
 .DS_Store
 .env
 .env.*

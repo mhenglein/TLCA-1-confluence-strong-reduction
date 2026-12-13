@@ -2,7 +2,12 @@
 
 **Both Lean proofs establish confluence of the same combinatory βη-strong reduction.** One specializes Pierluigi Minari's analytic proof. The other repairs René David's development argument. Neither assumes confluence of the lambda calculus.
 
-[Read the fresh-variable criterion](CRITERION.md) · [Read the original proof and worked example](PROOF.md) · [Inspect the counterexamples](notes/david-peak.md) · [Check sources and search limits](notes/sources.md)
+| Paper | PDF | Editable LaTeX | Online text |
+|---|---|---|---|
+| Two direct proofs of confluence for strong SKI reduction | [8 pages](paper/strong-reduction.pdf) | [strong-reduction.tex](paper/strong-reduction.tex) | [Proof and example](PROOF.md) |
+| How much eta is enough? | [4 pages](paper/fresh-variables.pdf) | [fresh-variables.tex](paper/fresh-variables.tex) | [Fresh-variable criterion](CRITERION.md) |
+
+Build both papers with `python3 scripts/build_papers.py` using Tectonic 0.17.0. See the [build and update checklist](paper/README.md), [shared LaTeX style](paper/tlca.sty) and [references](paper/references.tex).
 
 [The TLCA list](https://tlca.di.unito.it/opltlca/opltlcasu8.html) credits David and Minari with independent solutions. The confluence theorem is established mathematics. This project checks it in Lean, proves a mixed-bracket extension and gives a fresh-variable criterion for related reductions. No priority claim is made.
 
@@ -42,7 +47,7 @@ The two confluence theorems have type `Confluent Step`. This expands to the stat
 
 David's [arXiv manuscript](https://arxiv.org/abs/0905.2545v1) and [HAL deposit](https://hal.science/hal-00384573v1/document) contain an auxiliary claim that fails under ordinary application contexts. For a variable y, the auxiliary term S (K I) (S (K y) I) reaches both y and S (K I) y. Each endpoint is auxiliary-normal. In the requested strong reduction the second endpoint still reduces to y.
 
-Lean checks this failure of Theorem 13 and both failures in Lemma 44. It also checks counterexamples and weaker replacements for the label statements in Lemmas 24 and 38. The typeset article was unavailable, so the findings concern the inspected manuscripts.
+Lean checks this failure of Theorem 13 and both failures in Lemma 44. It also checks counterexamples and weaker replacements for the label statements in Lemmas 24 and 38. The typeset article was unavailable, so the findings concern the inspected manuscripts. See the [counterexamples](notes/david-peak.md) and [sources and search limits](notes/sources.md).
 
 David's Theorem 12 on equality of the generated equations does hold. The repair selects particular paths inside the auxiliary system. Expand the constants of two equivalent terms. The expansions have an auxiliary join. The original terms reach that very same result by strong reduction. This bypasses the original argument about fair terms and the beta-only Proposition 42.
 

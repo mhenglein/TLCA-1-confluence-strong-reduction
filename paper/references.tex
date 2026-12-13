@@ -1,0 +1,26 @@
+% Shared bibliography. Each title links to the paper, book or problem statement.
+\topic{References and verification}
+\begingroup
+\small\setlength{\parskip}{3pt}
+\refentry{https://tlca.di.unito.it/opltlca/opltlcasu8.html}{H.~B. Curry and J.~R. Hindley.
+Confluence of strong reduction.} TLCA Problem 1.
+\refentry{https://doi.org/10.1016/j.tcs.2009.04.017}{R.~David. A direct proof of the
+confluence of combinatory strong reduction.} \emph{Theoret.\ Comput.\ Sci.}
+410 (2009), 4204--4215. Numbering follows
+\href{https://arxiv.org/abs/0905.2545v1}{arXiv v1} and
+\href{https://hal.science/hal-00384573v1/document}{HAL v1}.
+\refentry{https://doi.org/10.1007/s00153-008-0109-z}{P.~Minari. A solution to Curry and
+Hindley's problem on combinatory strong reduction.}
+\emph{Arch.\ Math.\ Logic} 48 (2009), 159--184.
+\refentry{https://doi.org/10.1017/CBO9780511809835}{J.~R. Hindley and J.~P. Seldin.
+\emph{Lambda-Calculus and Combinators, an Introduction}.} Cambridge, 2008, Chapters 8--9.
+\ifdefined\developmentpaper
+\refentry{https://doi.org/10.1006/INCO.1995.1057}{M.~Takahashi.
+Parallel reductions in $\lambda$-calculus.} \emph{Inform.\ and Comput.} 118 (1995), 120--127.
+\fi
+\smallskip
+\par\textcolor{muted}{Codex wrote the reconstruction and Lean proofs.
+\source{REVIEW.md}{Internal AI review} only. No priority claim.
+\href{\repository/tree/\proofref}{Lean sources at \texttt{3b7398c}}.
+Run \texttt{python3 scripts/check.py} at the repository root.}
+\par\endgroup
