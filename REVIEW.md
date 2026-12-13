@@ -10,7 +10,7 @@
 
 The second reviewer also checked the [label repairs](Strong/David/Repairs.lean) and the separate counterexample to confluence of Definition 43. The two replacements are local results. They do not establish Proposition 42.
 
-The reviews identified distinctions made explicit in [the proof](PROOF.md) and [the counterexample note](notes/david-peak.md).
+The reviews identified distinctions made explicit in [the proof](paper/strong-reduction.pdf) and [the counterexample note](notes/david-peak.md).
 
 1. The development proof uses a different marked relation. It does not validate the original fair-term argument.
 2. The count-indexed analytic system compresses reflexivity on composite terms. The full rule system uses only atomic reflexivity. `WithCut.refl` constructs the general case by application. `eliminate` handles a cut below any rule.
@@ -20,7 +20,7 @@ The reviews identified distinctions made explicit in [the proof](PROOF.md) and [
 
 ## Review of the fresh-variable criterion
 
-A separate reading of [the note](CRITERION.md) and the first three Lean modules checked the quantifiers and the direction of the paths. There are two different uses of freshness.
+A separate reading of [the note](paper/fresh-variables.pdf) and the first three Lean modules checked the quantifiers and the direction of the paths. There are two different uses of freshness.
 
 - `OneFresh` chooses a name per pair for a logical implication. In Minari’s cancellation case, we instantiate the proof with that name. We do not assume the tested reduction respects variable renaming. Under the stated hypotheses this condition is equivalent to testing every fresh name.
 - `OneName` chooses a name per term that makes an actual bracket contraction an identity. The review checked what happens when the source and target use different names. The proof chooses the name for the substituted source. The target stays fresh, and merge and shrink take its bracket to the canonical result. The Section 4 example checks a pair of different terms that actually join despite disjoint successful names.
@@ -29,16 +29,48 @@ Review also clarified that `WithBracket David.block` recovers exactly the contex
 
 ## Review of the exact minimum
 
-[The new argument](CRITERION.md) concerns the allowed fixed policies of Section 3. It counts successful pairs (f, x) with x absent from f and A x (f x) literally equal to f. In particular it distinguishes a root return from eta choices used within a split.
+[The new argument](paper/fresh-variables.pdf) concerns the allowed fixed policies of Section 3. It counts successful pairs (f, x) with x absent from f and A x (f x) literally equal to f. In particular it distinguishes a root return from eta choices used within a split.
 
-- The upper bound uses [expansion of S](Strong/Expansion.lean). The induction records how each step acts. An arbitrary path on f x cannot simply be cancelled. The three exceptional calls produce the expansion by nesting three lifts of one S contraction. The reverse path gives a cycle. The simulation uses neither confluence theorem, while confluence of the new relation uses the verified development proof.
+- An independent reviewer checked the upper bound by [expansion of S](Strong/Expansion.lean). The induction records how each step acts. An arbitrary path on f x cannot simply be cancelled. The three exceptional calls produce the expansion by nesting three lifts of one S contraction. The reverse path gives a cycle. The simulation uses neither confluence theorem, while confluence of the new relation uses the verified development proof.
 - A suggested stronger lower bound relied on S (K I) staying fixed when no bracket directly returns it. Its left child S can change. [The checked counterexample](Strong/ThreeTests.lean) gives a path to I without any successful name for S (K I).
 - The independent lower-bound review checked the argument in [Minimum.lean](Strong/Minimum.lean) against the allowed choices. A two-argument S obstruction can be exposed by a split even without a root success. The proof instead uses S (K (K v)) with only one argument on S. It permits arbitrary choices below each split. The conclusion requires three distinct terms and names. It does not prescribe the three specific pairs of the upper construction.
 - [The control policy](Strong/SameTests.lean) has exactly the same outputs on all f x inputs. It changes one output elsewhere. Its paths are exactly David’s contextual plain paths, so it fails confluence. The negative proof uses the original counterexample and neither strong confluence theorem.
 
 The first 83 axiom reports match the prior revision byte for byte. The public checks expand the lower-bound statement and spell out its quantifiers. The dependency check separates the lower proof from the upper construction, the two original confluence theorems and the fresh-argument criterion.
 
+## Lean proof index
+
+### Original question and mixed brackets
+
+| Claim | Lean entry point |
+|---|---|
+| Exact terms, bracket and reduction | [Strong.Step](Strong/Core.lean) |
+| Equivalence with Hindley and Seldin's deductive presentation | [Strong.Textbook.exact_relation](Strong/Specification.lean) |
+| Analytic proof by eliminating transitivity | [Strong.Minari.confluence](Strong/Minari.lean) |
+| Repaired proof by parallel developments of marked SKI terms | [Strong.David.confluence](Strong/David.lean) |
+| Repaired transfer inside David’s auxiliary system | [Strong.David.repaired_transfer](Strong/David/Auxiliary.lean) |
+| Corrected subterm and erasure statements | [Strong.David.Labels](Strong/David/Repairs.lean) |
+| Both proofs recognize exactly the same pairs | [Strong.agreement](Strong/Comparison.lean) |
+| Paths with independent bracket choices have an original strong join | [Strong.mixed_join](Strong/Choices.lean) |
+| Two orders of contracting S K I a | [Strong.Examples.worked](Strong/Examples.lean) |
+
+### Fixed bracket policies
+
+| Result | Lean entry point |
+|---|---|
+| Equivalence for any sound reduction with the ordinary rules | [criterion and one_criterion](Strong/JoinCriterion.lean) |
+| Same equations for every permitted bracket policy | [equations](Strong/BracketPolicy.lean) |
+| Counterexample and root-only eta repair | [failed_test and outer_repair](Strong/BracketPolicy.lean) |
+| Directed simulation with one fresh name per source | [simulate and one_name_confluence](Strong/OneName.lean) |
+| Two terms that join despite disjoint successful names | [no_shared_name and different_names](Strong/OneName.lean) |
+| Simulating strong steps by expanding S | [expand_simulation](Strong/Expansion.lean) |
+| A confluent policy with just three successful pairs | [three_exact and three_confluence](Strong/ThreeTests.lean) |
+| Lower bound for every allowed confluent policy | [minimum_three and bounded_chain](Strong/Minimum.lean) |
+| Identical answers on every f x with different confluence | [tests_do_not_determine_confluence](Strong/SameTests.lean) |
+
 ## Reproducibility
+
+Both papers link to the [verified Lean revision](https://github.com/mhenglein/TLCA-1-confluence-strong-reduction/tree/692a63b37a581ee507c771eb95e8ef7628b61ad8). The two LaTeX sources now carry the complete arguments and examples. The former Markdown paper URLs point readers to the PDFs and sources. [The publication history](https://github.com/mhenglein/TLCA-1-confluence-strong-reduction/commits/main/paper/) records each revision on main.
 
 [The clean run](evidence/replay.txt) checks 31 library modules and [120 exact axiom sets](evidence/axioms.txt). The source digest covers the Lean library, Check.lean, the dependency check, the Lake project and manifest, and the toolchain pin. The build uses no third-party dependency and no existing project object files. Both routes import only Strong.Core and Strong.Basic in common. The root module imports every proof module, including the negative tests and the textbook comparison.
 

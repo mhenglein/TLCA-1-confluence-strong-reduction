@@ -1,14 +1,17 @@
 \documentclass[11pt,a4paper]{article}
 \usepackage{tlca}
+\newcommand{\MS}{M(\Scomb)}
+\newcommand{\C}[1]{C_{#1}}
 \hypersetup{pdftitle={How much eta is enough?},
-  pdfsubject={A fresh-variable criterion and a repair for strong SKI reduction}}
+  pdfsubject={A sharp three-input bound for confluence of bracket policies in SKI}}
 \begin{document}
 \leaf{Strong/David/Peak.lean}
 \titleline{How much eta is enough?}{%
-\textbf{One fresh name per term suffices.} In a variant of Ren\'e David's auxiliary reduction,
-a permitted bracket need only return \(f\) on input \(f\,x\) for one fresh variable \(x\) chosen for \(f\).
-Even two terms that join can have no successful name in common. The system is confluent
-and can reproduce every original strong step by a directed path.}
+\textbf{Three successful inputs suffice in the entire bracket table.}
+Count a success when abstracting a fresh argument from \(f\,x\) returns \(f\) exactly.
+In the family studied here, confluence requires at least three successes, with
+different terms and different names. A single change elsewhere in the table
+can destroy confluence while preserving every answer on \(f\,x\).}
 
 \heading{1. A fork that exposes the problem}
 Terms are variables numbered from zero, \(\I,\K,\Scomb\) and applications.
@@ -203,7 +206,225 @@ F&\many\Scomb\,(\K\,y)\,\I\step y.
 \end{aligned}}
 
 The final shrink removes the extra \(\Scomb\) left by the wrong name for \(y\).
-This proves sufficiency. Necessity remains open here.
+This gives a sufficient condition. The next construction shows how far
+we can weaken it.
+
+\topic{Two different questions about a fresh variable}
+Section 2 gave a necessary and sufficient condition on which terms
+\emph{meet}. In this section we imposed an identity on the \emph{output}
+of a bracket algorithm. The distinction matters. A term can have no
+successful name at all and still reach its required targets by reducing
+one of its parts.
+
+\leaf{Strong/ThreeTests.lean}
+\heading{5. Three successful inputs suffice}
+Count a pair \((f,x)\) if \(x\fresh f\) and \(\A{x}(f\,x)=f\) as syntax.
+This is a condition on the output of a full invocation of \(A\).
+Choices made inside a split need not be the outputs of \(A\) on the children.
+We do not require \(A\) to respect permutations of variable names.
+
+\claim{Theorem 4}There is a confluent allowed policy \(C\) with exactly
+three successful pairs. It can simulate every strong step by a directed path.
+
+Let \(a,b,c\) be the \emph{particular} variables numbered \(0,1,2\).
+Use the following table and return \(\B{x}t\) on every other input.
+\panel{\begin{array}{c@{\qquad\qquad}l@{\qquad\qquad}l}
+\text{Name}&\text{Body}&\text{Output}\\[2pt]
+a&\Scomb\,a&\Scomb\\
+b&\Scomb\,a\,b&\Scomb\,a\\
+c&\Scomb\,a\,b\,c&\Scomb\,a\,b
+\end{array}}
+
+Each special entry is a permitted eta choice.
+Every other fresh application gives \(\B{x}(f\,x)=\Scomb\,(\K\,f)\,\I\),
+a tree strictly larger than \(f\). Thus the table exhausts the successes.
+There is no success for \(\K\), refuting the necessity of Section 4's condition.
+
+\topic{An expansion hidden inside one contraction}
+Lift the following contraction under \(\C{c}\), then \(\C{b}\), then \(\C{a}\).
+The source uses the three exceptional calls and the target uses the plain
+algorithm each time.
+\panel{\begin{aligned}
+\Scomb\,a\,b\,c &\step a\,c\,(b\,c)\\
+\Scomb &\step \B{a}\bigl(\B{b}(\B{c}(a\,c\,(b\,c)))\bigr)=\MS .
+\end{aligned}}
+
+The second line expands \(\Scomb\) to its
+\source{Strong/David/Transfer.lean}{marked representation}.
+It applies wherever \(\Scomb\) occurs, including to the left of an argument.
+The expansion can be undone, so this repair admits a cycle.
+
+\topic{A general sufficient condition}
+Suppose an allowed \(A\) has arbitrarily large indices \(z\) for which
+\(\A{z}t=\B{z}t\) on every \(t\), and \(\Scomb\many\MS\) in \(R(A)\).
+Then \(R(A)\) simulates every strong step and is confluent.
+
+Let \(E\) be finite paths in the contextual plain rules with the extra
+expansion \(\Scomb\step\MS\), closed under application and \(\B{x}\).
+
+Every \(E\) path can be implemented in \(R(A)\) after any simultaneous
+substitution. Induct on its construction. The expansion is closed.
+At a bracket lift choose a plain index \(z\) fresh for both substituted
+brackets. Override the substitution at the hole to return \(z\), as in
+Section 4. Lifting with \(\A{z}\) gives exactly the required endpoints.
+No \(R(A)\) path needs to be renamed.
+For \(C\), every \(z\geq3\) works.
+
+\leaf{Strong/Expansion.lean}
+\heading{6. Why expanding S is enough}
+We prove that every original strong step is an \(E\) path. Write \(\many_E\)
+for this reachability. For \(x\) fresh for the arguments displayed on
+the left, expansion gives three paths.
+\panel{\begin{aligned}
+\Scomb &\many_E \B{x}(\Scomb\,x)\\
+\Scomb\,p &\many_E \B{x}(\Scomb\,p\,x)\\
+\Scomb\,p\,q &\many_E \B{x}(p\,x\,(q\,x)).
+\end{aligned}}
+
+For the last path choose \(y\fresh p\), \(y\ne x\).
+Applying \(\MS\) to \(p\) gives \(\B{y}(\B{x}(p\,x\,(y\,x)))\).
+Application to \(q\) gives the required output. These paths use ordinary
+contractions to apply a plain bracket.
+
+For the middle path choose \(z\fresh p\), \(z\ne x\).
+Apply the expansion to \(p\) and optimize the inner bracket only.
+\panel{\Scomb\,p\many_E\B{x}\bigl(\B{z}(p\,z\,(x\,z))\bigr)
+       \many_E\B{x}(\Scomb\,p\,x).}
+For the first path, start with \(\MS\) from Section 5. Optimizing at \(c\)
+leaves \(\B{a}(\B{b}(\Scomb\,a\,b))\). Shrinking inside \(\B{a}\) gives
+\(\B{a}(\Scomb\,a)=\Scomb\,(\K\,\Scomb)\,\I=\B{x}(\Scomb\,x)\).
+
+\topic{Retaining the form of a step}
+Induct on a strong step while retaining one of the following descriptions.
+Each gives an \(E\) path.
+\begin{itemize}
+\setlength{\itemsep}{1pt}
+\item The endpoints agree, or the step is an ordinary root contraction.
+\item The step is in a child of an application, with a smaller description.
+For a left child record also that it introduces no new variables.
+\item There is a general \(E\) path from \(\Scomb\), \(\Scomb\,p\) or \(\Scomb\,p\,q\).
+\end{itemize}
+
+Only the bracket case needs work. Given \(u\step v\), describe the step
+from \(\br{x}u\) to \(\br{x}v\). If \(x\fresh u\), also \(x\fresh v\).
+Put the inner step under \(\K\). If \(u=x\), only identity is possible.
+
+\textbf{Split.} Put \(u=r\,s\), \(p=\br{x}r\) and \(q=\br{x}s\).
+Take the third path above. Inside \(\B{x}\), apply \(p,q\) to \(x\) to recover
+\(r,s\) by ordinary steps. Follow the inner path to \(v\), then optimize
+\(\B{x}v\) to \(\br{x}v\). The whole path starts at \(\Scomb\,p\,q\).
+
+\textbf{Eta.} Write \(u=f\,x\) with \(x\fresh f\).
+A contraction of \(\I\,x\), \(\K\,p\,x\) or \(\Scomb\,p\,q\,x\) returns \(f\)
+after abstraction. A step in \(f\) keeps its smaller description.
+The variable \(x\) can only stay fixed.
+A remaining general path from \(f\,x\) starts at \(\Scomb\,x\) or
+\(\Scomb\,p\,x\). Thus \(f\) is \(\Scomb\) or \(\Scomb\,p\).
+Use the first or second expansion, lift the path under \(\B{x}\)
+and optimize the target.
+
+This proves simulation independently of confluence. By Theorem 2 the ends
+of an \(R(A)\) fork are strongly convertible. Find their strong join by the
+development proof and simulate both paths. This proves Theorem 4.
+\hfill\(\square\)
+
+\leaf{Strong/Minimum.lean}
+\heading{7. Why two can never suffice}
+\claim{Theorem 5}Every allowed \(A\) giving confluence has three successful
+pairs with pairwise distinct terms and pairwise distinct names. This
+includes arbitrary permitted choices inside a split.
+
+Call the following three successes a chain, where \(H\) is either
+\(\Scomb\) or \(\K\).
+\panel{(H,x),\qquad(H\,x,y),\qquad(H\,x\,y,z).}
+Freshness makes the names distinct. We first show that a step changing
+either constant forces a chain.
+
+\topic{When a constant can change}
+A tree made solely from variables and application has no step.
+An allowed bracket giving such a tree must use eta. Its body is again
+a variable tree, so induction on a step excludes this case too.
+
+Track \(H\), then \(H\,x\) if the first test succeeded, then \(H\,x\,y\)
+if both preceding tests succeeded. Induction on a step from these terms
+gives an unchanged result, a chain or the contraction \(\K\,x\,y\step x\).
+A changed left child would already force a chain. Arguments are variables.
+
+A bracket producing a tracked term without eta has an inert body.
+For \(\K\,x\) that body is \(x\). For \(\Scomb\,x\,y\) both component
+outputs are variables, so the body is a variable tree.
+An eta output moves the induction to the next prefix or completes
+the chain. Closing \(\K\,x\,y\step x\) at \(y\) gives \(\K\,x\) again,
+since \(y\fresh x\) forces \(\A{y}x=\K\,x\).
+In particular a change in \(H\) forces a chain.
+
+\topic{A family of obstructions}
+Let \(v\) be any variable tree. For fresh distinct \(p,q\), the ordinary
+steps on the first line give the strong path on the second by abstracting
+\(q\), then \(p\).
+\panel{\begin{aligned}
+\Scomb\,(\K\,(\K\,v))\,p\,q &\step\K\,(\K\,v)\,q\,(p\,q)\step\K\,v\,(p\,q)\step v\\
+\Scomb\,(\K\,(\K\,v))&\many\K\,(\K\,v).
+\end{aligned}}
+
+By Theorem 2 and confluence, the two distinct endpoints must meet in \(R(A)\).
+Absent a chain the constants stay fixed. The only possible change requires
+a success on \(\K\,v\), \(\K\,(\K\,v)\) or \(\Scomb\,(\K\,(\K\,v))\).
+None is a split output, and a constant bracket can only transmit a change
+in its body. The outer \(\Scomb\) has just one argument.
+
+Take \(v\) to be the left-associated application of the variables numbered
+\(0\) through \(n\). Every candidate contains them all and the successful
+name must exceed \(n\). Either a chain appears or we can repeat with \(n\)
+larger than every preceding index and name. Three rounds suffice.
+In fact, a chain is forced if some \(n\) bounds either the indices in
+\(f\) or the name \(x\) for each success \((f,x)\). The alternative may
+vary from one success to the next.
+\hfill\(\square\)
+
+\leaf{Strong/SameTests.lean}
+\heading{8. Identical tests, different confluence}
+\claim{Theorem 6}Two allowed policies can agree on every input \((x,f\,x)\),
+even without freshness, and differ on confluence.
+
+Keep the three-entry table \(C\) of Section 5. Change just one other
+output to obtain \(D\). The new split uses eta in both children.
+\panel{\begin{aligned}
+\C{c}(a\,c\,(b\,c))&=\Scomb\,(\Scomb\,(\K\,a)\,\I)\,(\Scomb\,(\K\,b)\,\I),\\
+D_c(a\,c\,(b\,c))&=\Scomb\,a\,b.
+\end{aligned}}
+
+The right child of the input is an application, so the change cannot
+affect any input \((x,f\,x)\). But lifting the \(\Scomb\) contraction
+as in Section 5 now gives \(\Scomb\step\Scomb\).
+
+\topic{Why the failure is genuine}
+In fact, \(R(D)\) and the contextual plain system have identical reachability.
+Arbitrarily large plain names still implement every plain step.
+Conversely, induct on a modified step. For a bracket lift whose source
+uses the plain algorithm, lift the inner plain path under \(\B{x}\).
+Then shrink to the chosen target. Every exceptional output is reachable
+from its plain version by one or two shrinks.
+
+For the exceptional sources, \(\Scomb\,a\) and \(\Scomb\,a\,b\) are
+plain-normal, as is the variable tree \(a\,c\,(b\,c)\).
+The only nonempty plain path from \(\Scomb\,a\,b\,c\)
+contracts to that tree. Both ends give the same new output under \(D_c\).
+Thus the unjoinable fork of Section 1 returns.
+\hfill\(\square\)
+
+\topic{What the minimum means}
+The \source{Strong/Minimum.lean}{minimum of three} applies to Section 3's
+family. Our construction singles out literal names and allows nested lifts.
+For example, \(\Scomb\,(\K\,\I)\) has no successful name of its own.
+For distinct \(p,q\), ordinary contraction gives
+\panel{\Scomb\,(\K\,\I)\,p\,q\step\K\,\I\,q\,(p\,q)\step\I\,(p\,q)\step p\,q.}
+Abstract \(q\), then \(p\), in the original system and apply Theorem 4.
+This gives the \source{Strong/ThreeTests.lean}{checked path}
+\(\Scomb\,(\K\,\I)\many\I\) in \(R(C)\). Its left child \(\Scomb\) can expand.
+The exact criterion in Section 2 concerns joins. The table of root
+successes alone cannot decide confluence.
+
 \input{references.tex}
 \lastleaf
 \end{document}

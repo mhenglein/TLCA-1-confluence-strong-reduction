@@ -60,4 +60,4 @@ Induct on how a labelled bracket was built. Its erasure folds to the unique B br
 
 In the counterexample above, the left erasure needs no folds. Contract I under K to obtain K (a b). The right erasure reaches the same term by one fold. Since every fold is a β step, this gives a β join for each erased step. Composing these joins along a labelled path would need further proof.
 
-The replacements do not settle termination of fair developments or confluence of the beta-only subsystem. The separate repair in [the main proof](../PROOF.md) avoids these claims and Lemmas 46 and 47.
+The replacements do not settle termination of fair developments or confluence of the beta-only subsystem. The separate repair in [the main proof](../paper/strong-reduction.pdf) avoids these claims and Lemmas 46 and 47.

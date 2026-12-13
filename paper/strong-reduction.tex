@@ -209,9 +209,15 @@ applying \(\Scomb\,(\K\,\I)\,y\) to \(x\) leads to \(y\,x\) in three
 ordinary steps. Abstracting \(x\) gives the missing strong path to \(y\).
 
 \topic{Which part of the intended proof fails?}
-David first removes shrink. He marks redexes and uses fair terms to
-track partial distribution of an argument. Proposition 42 aims at
-confluence of the subsystem without shrink. Definition 43 closes the
+David first removes shrink. He marks redexes, uses a second flag on
+\(\Scomb\) for abstraction and allows several encodings of one bracket.
+Fair terms track the partial distribution of an argument.
+The plan is to prove termination and local confluence on the marked terms,
+obtain confluence on fair terms, extend the labels to cover a competing
+reduction and erase them. Proposition 42 aims at confluence of the subsystem
+without shrink.
+
+Definition 43 closes the
 \(\I,\K\) and shrink rules under application and \(\B{x}\). Lemma 44 seeks
 to commute this relation past the subsystem without shrink. The fork refutes that commutation as well as
 confluence of the Definition 43 subsystem. Its first arm starts with a step
@@ -418,13 +424,16 @@ Thus a single flexible step has a strong join.
 If the inner endpoints reach \(w\), both outer endpoints reach \(\br{x}w\).
 The same argument works for each \(A\) step, using Section 4.
 
-Strong confluence makes strong joinability transitive. Hence even two paths
-alternating flexible and auxiliary steps from a common source have a join
-using only strong steps. Any system that implements every strong step by a
-path and whose steps are simulated by such mixed paths is therefore confluent.
-This includes the flexible and mixed relations.
-For a fixed algorithm, the
-\source{Strong/JoinCriterion.lean}{fresh-variable criterion} gives a more precise test.
+The single-step result uses no confluence assumption. The development proof
+makes strong joinability transitive. Thus paths mixing flexible and auxiliary
+steps from a common source have a strong join. Any system implementing every
+strong step by a path and each of whose steps has a mixed path is confluent.
+This covers the flexible and mixed relations.
+
+For a fixed bracket with merge and shrink, the companion paper gives an exact
+\source{Strong/JoinCriterion.lean}{criterion for joins}. It also proves that
+\source{Strong/ThreeTests.lean}{three successful eta returns} in the entire
+table suffice and \source{Strong/Minimum.lean}{two cannot suffice}.
 
 \input{references.tex}
 \lastleaf

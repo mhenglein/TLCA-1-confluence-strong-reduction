@@ -1,6 +1,6 @@
 # Separate question about the beta-only subsystem
 
-The main theorem and the mixed-bracket extension are proved in [the mathematical account](../PROOF.md). The following idea is unverified. It records a possible independent proof of David’s Proposition 42. The extension gives strong joins for these peaks, but a join using only the beta subsystem would be a different result.
+The main theorem and the mixed-bracket extension are proved in [the mathematical account](../paper/strong-reduction.pdf). The following idea is unverified. It records a possible independent proof of David’s Proposition 42. The extension gives strong joins for these peaks, but a join using only the beta subsystem would be a different result.
 
 ## Independent route to Proposition 42, without eta
 
