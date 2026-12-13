@@ -1,6 +1,6 @@
 # How much eta is enough?
 
-**One fresh name per term suffices.** In a variant of René David’s auxiliary reduction, the bracket A need only satisfy A x (f x) = f for one fresh variable x chosen separately for each f. Even two terms that join can have no successful name in common. The resulting system is confluent and can reproduce every original strong step by a directed path.
+**Three successful inputs in the whole bracket table are enough, and fewer cannot work.** Count a pair (f, x) when x is fresh for f and A x (f x) returns f exactly. In the allowed family of Section 3, confluence forces three such pairs with different terms and different names. One bracket achieves this minimum. Changing a single other output destroys confluence while keeping every answer on f x unchanged.
 
 ## 1. A fork that exposes the problem
 
@@ -94,4 +94,76 @@ The target never has to accept the name z. Now the ends of any R(A) fork satisfy
 
 Since z is the wrong name for y, the lifted target contains an extra S. The explicit shrink step removes it. Lean [checks both the path and the absence of a shared name](Strong/OneName.lean).
 
-**Scope.** This is a sufficient condition. Necessity and publication priority are not claimed. The analysis builds on Minari and David. The manuscript comparison, remaining gaps and internal AI review are documented in [the source notes](notes/sources.md) and [verification record](REVIEW.md).
+**Is this necessary?** No. A policy can miss every fresh name for K and almost every other term. We can determine the exact minimum over the family in Section 3.
+
+## 5. Three successful inputs suffice
+
+Count (f, x) as a **success** if x # f and A x (f x) = f as syntax. The count concerns the root output. A choice made for a child inside a split need not be the output of A on that child. There is no assumption that A respects permutations of names.
+
+**Theorem 4.** A confluent allowed policy exists with precisely the following three successes. Here a, b, c are the particular variables numbered 0, 1, 2. They do not range over terms or names.
+
+| Name | Body | Output |
+|---|---|---|
+| a | S a | S |
+| b | S a b | S a |
+| c | S a b c | S a b |
+
+Use David’s plain B on every other input. At a fresh application B x (f x) = S (K f) I, a strictly larger tree than f. Thus these three entries exhaust the successes. They give one decisive step. Lift the ordinary contraction S a b c → a c (b c) under c, then b, then a.
+
+    S → B a (B b (B c (a c (b c)))) = M(S).
+
+The left endpoint uses the three special entries. The right endpoint uses the plain algorithm each time. M(S) is the marked S from [the development proof](PROOF.md). This rule expands S wherever it occurs, including at the left of an application. It can also be undone. The repair introduces a cycle.
+
+**More generally**, suppose an allowed A has arbitrarily large indices z for which A z t = B z t for every t. Suppose also that S reaches M(S) in R(A). Then every original strong step is a path in R(A). Theorem 2 and strong confluence give confluence of R(A).
+
+For the proof, take the contextual plain rules and add S → M(S). Close the extra rule under application and B too. Call the resulting paths E. Every E path can be implemented in R(A), even after any substitution. Induct on the path construction. M(S) is closed. To lift under B, choose an index z with A z = B z fresh for both substituted bracket outputs. As in Section 4, override the substitution at the hole to return z. This gives the two substituted outputs exactly after lifting with A z. We never rename a path of R(A). For the table above, every index from 3 onward works. See [ThreeTests.lean](Strong/ThreeTests.lean).
+
+## 6. Why expanding S is enough
+
+We show that every strong step is an E path. For a fresh x, the marked S gives the following paths by applying it to zero, one or two arguments.
+
+    S       ↠ B x (S x)
+    S p     ↠ B x (S p x)
+    S p q   ↠ B x (p x (q x))
+
+For the last path choose distinct fresh holes y and x. Applying M(S) to p gives B y (B x (p x (y x))). Applying the result to q gives the required output. These applications use ordinary SKI steps for the plain bracket. The first two paths follow by optimizing the inner brackets while leaving the outer one plain.
+
+Induct on a strong step while retaining how it acts. Each step admits one of five descriptions. It is an identity, an ordinary root contraction, an application context on the left or right with a smaller described step, or a general E path from S, S p or S p q. A left context also records that no new variables occur in its changed child. This follows by induction on the original step. Each description gives an E path.
+
+Only abstraction needs explanation. For u → v we want such a description of [x]u → [x]v.
+
+- **Constant.** If x # u, it also misses v. Put the inner step under K. If u is x, only an identity description is possible.
+- **Split.** Write u = r s, p = [x]r and q = [x]s. The last displayed path takes S p q to B x (p x (q x)). Inside B apply p and q to recover r and s by ordinary steps, follow the inner path to v and optimize B x v to [x]v. The whole path starts at S p q.
+- **Eta.** Write u = f x with x # f. A contraction of I x, K p x or S p q x returns f after canonical abstraction. A step in f keeps its smaller description. A step on the variable x can only give an identity. A remaining general path from f x must start at S x or S p x. Thus f is S or S p. Use the first or second displayed expansion, lift the path under B and optimize its target.
+
+This proves the simulation without confluence. For example S (K I) has no successful name in the three-entry table. It still reaches I. Apply to two fresh variables, contract to their application and abstract both again in the strong system. The simulation carries that path over. Ruling out a bracket that directly returns S (K I) misses the possible change in its left child S. See [Expansion.lean](Strong/Expansion.lean) and [the checked example](Strong/ThreeTests.lean).
+
+## 7. Why two can never suffice
+
+**Theorem 5.** Every allowed policy giving confluence has three successful pairs with pairwise distinct terms and pairwise distinct names. This includes policies that make arbitrary permitted choices below a split.
+
+Call three successes a chain if they are (H, x), (H x, y), (H x y, z) for H equal to S or K. Freshness makes the names distinct. We first show that a step changing either constant forces a chain.
+
+A tree made solely from variables and application has no step. An allowed bracket giving such a tree must use eta. Its body is again a variable tree, so induction on a step excludes this case as well.
+
+Follow H, then H x if its first test succeeded, then H x y if both preceding tests succeeded. Induction on a step from these terms gives an unchanged result, a chain, or the ordinary contraction K x y → x. A changed left child would already force a chain. Arguments are variables. A bracket producing a tracked prefix without eta has an inert body. For K x this body is x. For S x y both component outputs are variables, so the body is a variable tree. An eta output moves the induction to the next prefix or completes a chain. Closing K x y → x at y gives K x again, since y # x forces A y x = K x. In particular, changing S or K forces a chain.
+
+Now let v be any variable tree. In the strong system,
+
+    S (K (K v)) ↠ K (K v).
+
+Apply the left side to two fresh variables and contract to v, then abstract in reverse order. By Theorem 2, confluence of R(A) forces a join. The two terms are distinct, so at least one path must change its term. Absent a chain, both constants stay fixed. The only possible escape is a success on K v, K (K v) or S (K (K v)). In fact, none is a split output, and a constant bracket can only pass on a change in its body. In particular, the outer S has only one argument.
+
+Take v to be the left-associated application of all variables from 0 through n. Each candidate contains them all. Its largest index is n and the successful name must exceed n. Either a chain appears, or we can repeat with n larger than every preceding index and name. Three rounds suffice. Thus the lower bound holds even for policies with infinitely many successes. If the successful terms or names have bounded indices, a chain is forced. See [Minimum.lean](Strong/Minimum.lean).
+
+## 8. The same successful inputs can give opposite results
+
+**Theorem 6.** Two allowed policies can agree on every input (x, f x), even without freshness, and differ on confluence.
+
+Keep the three-entry table. Change only the output on (c, a c (b c)) to S a b. This split uses eta in both children. The right child of the body is an application, so the change cannot affect any input (x, f x). But the lifted S contraction in Section 5 now gives S → S.
+
+In fact, the modified paths are exactly the contextual plain paths. Arbitrarily large plain names still implement the latter. Conversely, induct on a modified step. For a bracket lift whose source is plain, lift the inner plain path under B, then shrink to the chosen target. Each of the four special outputs is reachable from its plain version by one or two shrinks. For the exceptional sources, S a and S a b are plain-normal, as is the variable tree a c (b c). The only nonempty plain path from S a b c contracts to that variable tree. Both ends give the same new output under c.
+
+Thus the original unjoinable fork returns. Lean proves equality of the two path relations and the failure of confluence in [SameTests.lean](Strong/SameTests.lean).
+
+**Scope.** Three is the exact minimum in this family. It does not give a sufficient count by itself. The upper construction deliberately depends on the spelling of three names. Requiring invariance under renaming changes the problem. The exact criterion for joins in Section 2 still applies. These results build on David and Minari. See [the sources](notes/sources.md) and [verification record](REVIEW.md). No publication priority is claimed.

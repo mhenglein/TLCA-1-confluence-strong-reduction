@@ -81,3 +81,40 @@
 'Strong.JoinCriterion.designated_confluence' depends on axioms: [propext, Quot.sound]
 'Strong.JoinCriterion.no_shared_name' depends on axioms: [propext]
 'Strong.JoinCriterion.different_names' depends on axioms: [propext]
+'Strong.JoinCriterion.Reach' does not depend on any axioms
+'Strong.JoinCriterion.Frame' does not depend on any axioms
+'Strong.JoinCriterion.Frame.cancel' depends on axioms: [propext, Quot.sound]
+'Strong.JoinCriterion.Reach.second' depends on axioms: [propext, Quot.sound]
+'Strong.JoinCriterion.expand_simulation' depends on axioms: [propext, Quot.sound]
+'Strong.JoinCriterion.PlainNames' does not depend on any axioms
+'Strong.JoinCriterion.Hit' does not depend on any axioms
+'Strong.JoinCriterion.three' does not depend on any axioms
+'Strong.JoinCriterion.three_ok' depends on axioms: [propext, Quot.sound]
+'Strong.JoinCriterion.three_plain' depends on axioms: [propext, Quot.sound]
+'Strong.JoinCriterion.three_grow' does not depend on any axioms
+'Strong.JoinCriterion.three_exact' depends on axioms: [propext, Quot.sound]
+'Strong.JoinCriterion.three_not_one' depends on axioms: [propext, Quot.sound]
+'Strong.JoinCriterion.three_cycle' depends on axioms: [propext, Quot.sound]
+'Strong.JoinCriterion.no_test_but_reduces' depends on axioms: [propext, Quot.sound]
+'Strong.JoinCriterion.plain_aux' depends on axioms: [propext, Quot.sound]
+'Strong.JoinCriterion.implement' depends on axioms: [propext, Quot.sound]
+'Strong.JoinCriterion.expansion_simulates' depends on axioms: [propext, Quot.sound]
+'Strong.JoinCriterion.expansion_confluence' depends on axioms: [propext, Quot.sound]
+'Strong.JoinCriterion.three_simulates' depends on axioms: [propext, Quot.sound]
+'Strong.JoinCriterion.three_confluence' depends on axioms: [propext, Quot.sound]
+'Strong.JoinCriterion.Chain' does not depend on any axioms
+'Strong.JoinCriterion.HasThree' does not depend on any axioms
+'Strong.JoinCriterion.Minimum.Variables.inert' does not depend on any axioms
+'Strong.JoinCriterion.Minimum.guard_step' depends on axioms: [propext, Quot.sound]
+'Strong.JoinCriterion.Minimum.slice_step' depends on axioms: [propext, Quot.sound]
+'Strong.JoinCriterion.Minimum.obstruction' depends on axioms: [propext, Quot.sound]
+'Strong.JoinCriterion.chain_or_test' depends on axioms: [propext, Quot.sound]
+'Strong.JoinCriterion.chain_or_large' depends on axioms: [propext, Quot.sound]
+'Strong.JoinCriterion.bounded_chain' depends on axioms: [propext, Quot.sound]
+'Strong.JoinCriterion.minimum_three' depends on axioms: [propext, Quot.sound]
+'Strong.JoinCriterion.stalled_ok' depends on axioms: [propext, Quot.sound]
+'Strong.JoinCriterion.same_tests' does not depend on any axioms
+'Strong.JoinCriterion.stalled_exact' does not depend on any axioms
+'Strong.JoinCriterion.stalled_paths' depends on axioms: [propext, Quot.sound]
+'Strong.JoinCriterion.stalled_not_confluent' depends on axioms: [propext, Quot.sound]
+'Strong.JoinCriterion.tests_do_not_determine_confluence' depends on axioms: [propext, Quot.sound]

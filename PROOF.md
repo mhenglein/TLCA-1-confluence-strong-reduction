@@ -202,4 +202,4 @@ This is a checked extension of the statement studied here. No claim of publicati
 
 ## What happens with a fixed choice?
 
-The mixed result gives joins by the original strong steps. A fixed bracket algorithm may have fewer available steps. Do the paths meet using only that algorithm’s rules? For David’s contextual system with merge and shrink, [the fresh-variable criterion](CRITERION.md) answers this exactly. It gives both a repair using one eta check per bracket and a stronger simulation theorem using just one designated name per term.
+The mixed result gives joins by the original strong steps. A fixed bracket algorithm may have fewer available steps. Do the paths meet using only that algorithm’s rules? For David’s contextual system with merge and shrink, [the fresh-variable criterion](CRITERION.md) answers this exactly. It gives a repair using one eta check per bracket. The same note proves that three successful inputs in the entire table suffice, that fewer cannot work, and that the successful inputs alone cannot determine confluence.

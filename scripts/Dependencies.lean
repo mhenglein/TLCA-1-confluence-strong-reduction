@@ -62,3 +62,26 @@ run_cmd do
   checkRoute ``Strong.JoinCriterion.designated_confluence
     [``Strong.JoinCriterion.simulate, ``Strong.JoinCriterion.designated_one, ``Strong.David.confluence]
     [``Strong.Minari.cut, ``Strong.Minari.confluence, ``Strong.JoinCriterion.criterion]
+  -- The S expansion and both bounds are checked separately.
+  let direct := [``Strong.Minari.cut, ``Strong.David.diamond,
+    ``Strong.JoinCriterion.simulate, ``Strong.JoinCriterion.criterion] ++ endpoints
+  checkRoute ``Strong.JoinCriterion.expand_simulation
+    [``Strong.JoinCriterion.Frame.cancel, ``Strong.JoinCriterion.Reach.split,
+     ``Strong.David.s_first, ``Strong.David.s_second] direct
+  checkRoute ``Strong.JoinCriterion.three_simulates
+    [``Strong.JoinCriterion.expand_simulation, ``Strong.JoinCriterion.implement,
+     ``Strong.JoinCriterion.three_grow, ``Strong.JoinCriterion.three_plain] direct
+  checkRoute ``Strong.JoinCriterion.three_confluence
+    [``Strong.JoinCriterion.expansion_confluence, ``Strong.JoinCriterion.three_grow,
+     ``Strong.David.confluence] [``Strong.Minari.cut, ``Strong.Minari.confluence,
+      ``Strong.JoinCriterion.one_name_confluence, ``Strong.JoinCriterion.criterion]
+  checkRoute ``Strong.JoinCriterion.minimum_three
+    [``Strong.JoinCriterion.Minimum.guard_step, ``Strong.JoinCriterion.Minimum.obstruction,
+     ``Strong.JoinCriterion.chain_or_test, ``Strong.JoinCriterion.equations]
+    (``Strong.JoinCriterion.three_confluence :: ``Strong.JoinCriterion.expand_simulation :: direct)
+  checkRoute ``Strong.JoinCriterion.stalled_not_confluent
+    [``Strong.JoinCriterion.stalled_paths, ``Strong.David.Peak.not_confluent]
+    (``Strong.JoinCriterion.three_confluence :: direct)
+  checkRoute ``Strong.JoinCriterion.tests_do_not_determine_confluence
+    [``Strong.JoinCriterion.same_tests, ``Strong.JoinCriterion.three_confluence,
+     ``Strong.JoinCriterion.stalled_not_confluent] [``Strong.JoinCriterion.minimum_three]

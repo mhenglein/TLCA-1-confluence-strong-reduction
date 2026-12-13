@@ -73,6 +73,44 @@ example : Star (WithBracket designated) (S ◇ (K ◇ I) ◇ (K ◇ var 0 ◇ va
   different_names
 end
 
+-- Hit counts exact root outputs on fresh names, not internal optimizations.
+section
+open Strong.JoinCriterion
+variable {A : Nat → Term → Term}
+
+example : ∀ {u v}, Step u v → Reach u v := expand_simulation
+example : (∀ n, ∃ z, n ≤ z ∧ ∀ t, A z t = David.block z t) →
+    Star (WithBracket A) S David.sMark →
+    ∀ {u v}, Step u v → Star (WithBracket A) u v := expansion_simulates
+example : Allowed A → PlainNames A → Star (WithBracket A) S David.sMark →
+    Confluent (WithBracket A) := expansion_confluence
+example : ∀ x t, Choice x t (three x t) := three_ok
+example : S ≠ David.sMark ∧ WithBracket three S David.sMark ∧
+    Star (WithBracket three) David.sMark S := three_cycle
+example : ∀ {u v}, Step u v → Star (WithBracket three) u v := three_simulates
+example : Confluent (WithBracket three) := three_confluence
+example : ¬ (∀ f, ∃ x, occ x f = false ∧ three x (f ◇ var x) = f) := three_not_one
+example : ∀ {f x}, (occ x f = false ∧ three x (f ◇ var x) = f) ↔
+    (f = S ∧ x = 0) ∨ (f = S ◇ var 0 ∧ x = 1) ∨
+    (f = S ◇ var 0 ◇ var 1 ∧ x = 2) := three_exact
+example : (∀ x, ¬ Hit three (S ◇ (K ◇ I)) x) ∧
+    Star (WithBracket three) (S ◇ (K ◇ I)) I := no_test_but_reduces
+example : ∀ v, Red (S ◇ (K ◇ (K ◇ v))) (K ◇ (K ◇ v)) := Minimum.obstruction
+example : Allowed A → Confluent (WithBracket A) → ∀ n,
+    (∀ f x, Hit A f x → bound f ≤ n ∨ x ≤ n) →
+    ∃ H x y z, (H = S ∨ H = K) ∧ Hit A H x ∧ Hit A (H ◇ var x) y ∧
+      Hit A (H ◇ var x ◇ var y) z := bounded_chain
+example : (∀ x t, Choice x t (A x t)) → Confluent (WithBracket A) →
+    ∃ f g h x y z,
+      (occ x f = false ∧ A x (f ◇ var x) = f) ∧
+      (occ y g = false ∧ A y (g ◇ var y) = g) ∧
+      (occ z h = false ∧ A z (h ◇ var z) = h) ∧
+      (f ≠ g ∧ f ≠ h ∧ g ≠ h) ∧ (x ≠ y ∧ x ≠ z ∧ y ≠ z) := minimum_three
+example : ∀ {u v}, Star (WithBracket stalled) u v ↔ Star (David.Aux true) u v := stalled_paths
+example : ∃ B D, Allowed B ∧ Allowed D ∧ (∀ x f, B x (f ◇ var x) = D x (f ◇ var x)) ∧
+    Confluent (WithBracket B) ∧ ¬ Confluent (WithBracket D) := tests_do_not_determine_confluence
+end
+
 -- The verifier compares every line with the exact expected set.
 #print axioms Strong.Step
 #print axioms Strong.br
@@ -157,3 +195,40 @@ end
 #print axioms Strong.JoinCriterion.designated_confluence
 #print axioms Strong.JoinCriterion.no_shared_name
 #print axioms Strong.JoinCriterion.different_names
+#print axioms Strong.JoinCriterion.Reach
+#print axioms Strong.JoinCriterion.Frame
+#print axioms Strong.JoinCriterion.Frame.cancel
+#print axioms Strong.JoinCriterion.Reach.second
+#print axioms Strong.JoinCriterion.expand_simulation
+#print axioms Strong.JoinCriterion.PlainNames
+#print axioms Strong.JoinCriterion.Hit
+#print axioms Strong.JoinCriterion.three
+#print axioms Strong.JoinCriterion.three_ok
+#print axioms Strong.JoinCriterion.three_plain
+#print axioms Strong.JoinCriterion.three_grow
+#print axioms Strong.JoinCriterion.three_exact
+#print axioms Strong.JoinCriterion.three_not_one
+#print axioms Strong.JoinCriterion.three_cycle
+#print axioms Strong.JoinCriterion.no_test_but_reduces
+#print axioms Strong.JoinCriterion.plain_aux
+#print axioms Strong.JoinCriterion.implement
+#print axioms Strong.JoinCriterion.expansion_simulates
+#print axioms Strong.JoinCriterion.expansion_confluence
+#print axioms Strong.JoinCriterion.three_simulates
+#print axioms Strong.JoinCriterion.three_confluence
+#print axioms Strong.JoinCriterion.Chain
+#print axioms Strong.JoinCriterion.HasThree
+#print axioms Strong.JoinCriterion.Minimum.Variables.inert
+#print axioms Strong.JoinCriterion.Minimum.guard_step
+#print axioms Strong.JoinCriterion.Minimum.slice_step
+#print axioms Strong.JoinCriterion.Minimum.obstruction
+#print axioms Strong.JoinCriterion.chain_or_test
+#print axioms Strong.JoinCriterion.chain_or_large
+#print axioms Strong.JoinCriterion.bounded_chain
+#print axioms Strong.JoinCriterion.minimum_three
+#print axioms Strong.JoinCriterion.stalled_ok
+#print axioms Strong.JoinCriterion.same_tests
+#print axioms Strong.JoinCriterion.stalled_exact
+#print axioms Strong.JoinCriterion.stalled_paths
+#print axioms Strong.JoinCriterion.stalled_not_confluent
+#print axioms Strong.JoinCriterion.tests_do_not_determine_confluence

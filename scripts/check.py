@@ -89,7 +89,7 @@ def main():
         print(f"Checked the statements and {len(result)} exact axiom sets.")
         run("lake", "env", "lean", "scripts/Dependencies.lean")
         routes = re.findall(r"^  checkRoute (\S+)", Path("scripts/Dependencies.lean").read_text(), re.M)
-        check(len(set(routes)) == len(routes) == 12, "Missing or duplicated proof dependency checks")
+        check(len(set(routes)) == len(routes) == 18, "Missing or duplicated proof dependency checks")
         print(f"Checked the named proof dependencies of {len(routes)} results.")
         # Strong imports every proof module. Replay its entire transitive environment.
         replay = run("lake", "env", "leanchecker", "--fresh", "Strong")
