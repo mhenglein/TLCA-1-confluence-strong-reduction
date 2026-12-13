@@ -199,3 +199,7 @@ For any permitted result u of abstracting a, x is fresh for u and u x →* a. Pr
 Strong joinability is transitive by either confluence proof. The Lean proof of the mixed theorem uses David.confluence. This extension is an application of confluence. Therefore even two paths alternating flexible steps with auxiliary steps have a common reduct using only the original strong steps. More generally, if a relation can implement every original step by a finite path and each of its steps is simulated by a finite mixed path, it is confluent. This includes Flexible and the mixed system. It does not assert confluence for a fixed unoptimized bracket alone.
 
 This is a checked extension of the statement studied here. No claim of publication priority is made.
+
+## What happens with a fixed choice?
+
+The mixed result gives joins by the original strong steps. A fixed bracket algorithm may have fewer available steps. Do the paths meet using only that algorithm’s rules? For David’s contextual system with merge and shrink, [the fresh-variable criterion](CRITERION.md) answers this exactly. It gives both a repair using one eta check per bracket and a stronger simulation theorem using just one designated name per term.

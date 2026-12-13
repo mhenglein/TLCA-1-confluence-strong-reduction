@@ -2,13 +2,27 @@
 
 **Both Lean proofs establish confluence of the same combinatory βη-strong reduction.** One specializes Pierluigi Minari's analytic proof. The other repairs René David's development argument. Neither assumes confluence of the lambda calculus.
 
-[Read the mathematical proof and worked example](PROOF.md) · [Inspect the counterexamples](notes/david-peak.md) · [Check sources and search limits](notes/sources.md)
+[Read the fresh-variable criterion](CRITERION.md) · [Read the original proof and worked example](PROOF.md) · [Inspect the counterexamples](notes/david-peak.md) · [Check sources and search limits](notes/sources.md)
 
-[The TLCA list](https://tlca.di.unito.it/opltlca/opltlcasu8.html) credits David and Minari with independent solutions. The confluence theorem is established mathematics. This project checks it in Lean and proves a mixed-bracket extension. No priority claim is made.
+[The TLCA list](https://tlca.di.unito.it/opltlca/opltlcasu8.html) credits David and Minari with independent solutions. The confluence theorem is established mathematics. This project checks it in Lean, proves a mixed-bracket extension and gives a fresh-variable criterion for related reductions. No priority claim is made.
 
 For example, S K I a contracts to K a (I a) and then to a. Strong reduction also permits the step S K I → I under abstraction. Applying it first yields I a and then a. To reproduce the full verification, run `python3 scripts/check.py` with Lean 4.33.1.
 
-## What passed
+## Extension. How much eta is enough?
+
+Under ordinary SKI contractions and application contexts, a system with the same equations as strong reduction is confluent exactly when it can cancel a fresh argument from a join. If f x and g x can meet and x is fresh for both terms, f and g must also be able to meet.
+
+[The four-part note](CRITERION.md) explains why the contextual auxiliary system fails that test and how to fix it. In the bracket rule, look for eta only once at the root. Even a variant that recognizes just **one chosen fresh name per term** can simulate every original strong step. This condition is sufficient. The exact criterion concerns joins.
+
+| Result | Lean entry point |
+|---|---|
+| Equivalence for any sound reduction with the ordinary rules | [criterion and one_criterion](Strong/JoinCriterion.lean) |
+| Same equations for every permitted bracket policy | [equations](Strong/BracketPolicy.lean) |
+| Counterexample and root-only eta repair | [failed_test and outer_repair](Strong/BracketPolicy.lean) |
+| Directed simulation with one fresh name per source | [simulate and one_name_confluence](Strong/OneName.lean) |
+| Two terms that join despite disjoint successful names | [no_shared_name and different_names](Strong/OneName.lean) |
+
+## Original results
 
 | Claim | Lean entry point |
 |---|---|
@@ -52,4 +66,4 @@ lake env lean Check.lean
 lake env leanchecker --fresh Strong
 ```
 
-See [the exact axiom report](evidence/axioms.txt), [clean replay evidence](evidence/replay.txt) and [review record](REVIEW.md). The two main theorems depend only on Lean's propositional extensionality and quotient soundness. The counterexample to auxiliary confluence is axiom-free. This private research checkpoint has had internal AI review only.
+See [the exact axiom report](evidence/axioms.txt), [clean replay evidence](evidence/replay.txt) and [review record](REVIEW.md). The two main theorems depend only on Lean's propositional extensionality and quotient soundness. The counterexample to auxiliary confluence is axiom-free. This work has had internal AI review only.

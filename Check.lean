@@ -38,6 +38,41 @@ example : ∀ {a b}, MarkStep a b →
     ∃ u v, Star Fold (erase a) u ∧ David.Beta u v ∧ Star Fold (erase b) v :=
   erase_after_folds
 
+-- A join always uses one fixed directed relation on both sides.
+section
+open Strong.JoinCriterion
+variable {R : Term → Term → Prop} {B : Nat → Term → Term}
+
+example : Basis R → (∀ {a b}, R a b → Converts Step a b) →
+    (FreshTest R ↔ (Confluent R ∧ ∀ {a b}, Converts R a b ↔ Converts Step a b)) := criterion
+example : Basis R → (∀ {a b}, R a b → Converts Step a b) →
+    (OneFresh R ↔ (Confluent R ∧ ∀ {a b}, Converts R a b ↔ Converts Step a b)) := one_criterion
+example : Basis R → (∀ {a b}, Converts R a b ↔ Converts Step a b) →
+    (Confluent R ↔ FreshTest R) := same_theory
+example : ∀ {a b}, WithBracket David.block a b ↔ David.Aux true a b := original
+example : ¬ FreshTest (David.Aux true) := failed_test
+example : ¬ Confluent (David.Aux true) := fails_by_criterion
+example : (∀ x a, Choice x a (B x a)) →
+    ∀ {a b}, Converts (WithBracket B) a b ↔ Converts Step a b := equations
+example : (∀ x a, Choice x a (B x a)) →
+    (Confluent (WithBracket B) ↔ FreshTest (WithBracket B)) := policy_criterion
+example : Confluent (WithBracket outer) ∧
+    ∀ {a b}, Converts (WithBracket outer) a b ↔ Converts Step a b := outer_repair
+example : Star (WithBracket outer) (S ◇ (K ◇ I) ◇ var 0) (var 0) := repaired_example
+example : (∀ x a, Choice x a (B x a)) →
+    (∀ f, ∃ x, occ x f = false ∧ B x (f ◇ var x) = f) →
+    ∀ {a b}, Step a b → Star (WithBracket B) a b := simulate
+example : (∀ x a, Choice x a (B x a)) →
+    (∀ f, ∃ x, occ x f = false ∧ B x (f ◇ var x) = f) →
+    Confluent (WithBracket B) := one_name_confluence
+example : Confluent (WithBracket designated) := designated_confluence
+example : ¬ ∃ x, designated x (exampleSource ◇ var x) = exampleSource ∧
+    designated x (var 0 ◇ var x) = var 0 := no_shared_name
+example : Star (WithBracket designated) (S ◇ (K ◇ I) ◇ (K ◇ var 0 ◇ var 1))
+    (S ◇ (K ◇ var 0) ◇ I) ∧ WithBracket designated (S ◇ (K ◇ var 0) ◇ I) (var 0) :=
+  different_names
+end
+
 -- The verifier compares every line with the exact expected set.
 #print axioms Strong.Step
 #print axioms Strong.br
@@ -95,3 +130,30 @@ example : ∀ {a b}, MarkStep a b →
 #print axioms Strong.David.Dev.aux
 #print axioms Strong.David.repaired_transfer
 #print axioms Strong.David.confluence_via_auxiliary
+#print axioms Strong.JoinCriterion.Basis
+#print axioms Strong.JoinCriterion.FreshTest
+#print axioms Strong.JoinCriterion.OneFresh
+#print axioms Strong.JoinCriterion.extract
+#print axioms Strong.JoinCriterion.one_criterion
+#print axioms Strong.JoinCriterion.criterion
+#print axioms Strong.JoinCriterion.same_theory
+#print axioms Strong.JoinCriterion.failed_test
+#print axioms Strong.JoinCriterion.fails_by_criterion
+#print axioms Strong.JoinCriterion.WithBracket
+#print axioms Strong.JoinCriterion.original
+#print axioms Strong.JoinCriterion.optimize
+#print axioms Strong.JoinCriterion.equations
+#print axioms Strong.JoinCriterion.policy_criterion
+#print axioms Strong.JoinCriterion.policy
+#print axioms Strong.JoinCriterion.outer_repair
+#print axioms Strong.JoinCriterion.distinct
+#print axioms Strong.JoinCriterion.repaired_example
+#print axioms Strong.JoinCriterion.OneName
+#print axioms Strong.JoinCriterion.simulate_inst
+#print axioms Strong.JoinCriterion.simulate
+#print axioms Strong.JoinCriterion.outer_simulates
+#print axioms Strong.JoinCriterion.one_name_confluence
+#print axioms Strong.JoinCriterion.designated_one
+#print axioms Strong.JoinCriterion.designated_confluence
+#print axioms Strong.JoinCriterion.no_shared_name
+#print axioms Strong.JoinCriterion.different_names

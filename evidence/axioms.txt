@@ -54,3 +54,30 @@
 'Strong.David.Dev.aux' depends on axioms: [propext, Quot.sound]
 'Strong.David.repaired_transfer' depends on axioms: [propext, Quot.sound]
 'Strong.David.confluence_via_auxiliary' depends on axioms: [propext, Quot.sound]
+'Strong.JoinCriterion.Basis' does not depend on any axioms
+'Strong.JoinCriterion.FreshTest' does not depend on any axioms
+'Strong.JoinCriterion.OneFresh' does not depend on any axioms
+'Strong.JoinCriterion.extract' depends on axioms: [propext, Quot.sound]
+'Strong.JoinCriterion.one_criterion' depends on axioms: [propext, Quot.sound]
+'Strong.JoinCriterion.criterion' depends on axioms: [propext, Quot.sound]
+'Strong.JoinCriterion.same_theory' depends on axioms: [propext, Quot.sound]
+'Strong.JoinCriterion.failed_test' does not depend on any axioms
+'Strong.JoinCriterion.fails_by_criterion' depends on axioms: [propext, Quot.sound]
+'Strong.JoinCriterion.WithBracket' does not depend on any axioms
+'Strong.JoinCriterion.original' does not depend on any axioms
+'Strong.JoinCriterion.optimize' depends on axioms: [propext, Quot.sound]
+'Strong.JoinCriterion.equations' depends on axioms: [propext, Quot.sound]
+'Strong.JoinCriterion.policy_criterion' depends on axioms: [propext, Quot.sound]
+'Strong.JoinCriterion.policy' depends on axioms: [propext, Quot.sound]
+'Strong.JoinCriterion.outer_repair' depends on axioms: [propext, Quot.sound]
+'Strong.JoinCriterion.distinct' depends on axioms: [propext]
+'Strong.JoinCriterion.repaired_example' depends on axioms: [propext]
+'Strong.JoinCriterion.OneName' does not depend on any axioms
+'Strong.JoinCriterion.simulate_inst' depends on axioms: [propext, Quot.sound]
+'Strong.JoinCriterion.simulate' depends on axioms: [propext, Quot.sound]
+'Strong.JoinCriterion.outer_simulates' depends on axioms: [propext, Quot.sound]
+'Strong.JoinCriterion.one_name_confluence' depends on axioms: [propext, Quot.sound]
+'Strong.JoinCriterion.designated_one' depends on axioms: [propext, Quot.sound]
+'Strong.JoinCriterion.designated_confluence' depends on axioms: [propext, Quot.sound]
+'Strong.JoinCriterion.no_shared_name' depends on axioms: [propext]
+'Strong.JoinCriterion.different_names' depends on axioms: [propext]

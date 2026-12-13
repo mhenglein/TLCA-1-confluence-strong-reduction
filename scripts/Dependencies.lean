@@ -40,3 +40,25 @@ run_cmd do
      ``Strong.David.Dev.aux, ``Strong.David.Code.shrink, ``Strong.David.diamond] endpoints
   checkRoute ``Strong.mixed_join [``Strong.David.confluence] [``Strong.Minari.confluence]
   checkRoute ``Strong.auxiliary_strong_join [``Strong.Minari.confluence] [``Strong.David.confluence]
+  -- The analytic criterion uses Minari's elimination, with no final CR theorem.
+  checkRoute ``Strong.JoinCriterion.one_criterion
+    [``Strong.JoinCriterion.extract, ``Strong.Minari.iff_conversion, ``Strong.Minari.cut]
+    (``Strong.David.diamond :: endpoints)
+  checkRoute ``Strong.JoinCriterion.equations
+    [``Strong.JoinCriterion.optimize, ``Strong.JoinCriterion.sound]
+    (``Strong.Minari.cut :: ``Strong.David.diamond :: endpoints)
+  checkRoute ``Strong.JoinCriterion.fails_by_criterion
+    [``Strong.JoinCriterion.failed_test, ``Strong.David.same_equations]
+    (``Strong.David.Peak.not_confluent :: endpoints)
+  checkRoute ``Strong.JoinCriterion.outer_repair
+    [``Strong.JoinCriterion.criterion, ``Strong.JoinCriterion.equations,
+     ``Strong.JoinCriterion.outer_eta, ``Strong.Minari.cut]
+    (``Strong.David.diamond :: endpoints)
+  -- The directed simulation itself does not invoke either proof.
+  checkRoute ``Strong.JoinCriterion.simulate
+    [``Strong.JoinCriterion.simulate_inst, ``Strong.David.br_inst,
+     ``Strong.JoinCriterion.optimize, ``Strong.JoinCriterion.reapply]
+    (``Strong.Minari.cut :: ``Strong.David.diamond :: endpoints)
+  checkRoute ``Strong.JoinCriterion.designated_confluence
+    [``Strong.JoinCriterion.simulate, ``Strong.JoinCriterion.designated_one, ``Strong.David.confluence]
+    [``Strong.Minari.cut, ``Strong.Minari.confluence, ``Strong.JoinCriterion.criterion]

@@ -18,13 +18,24 @@ The reviews identified distinctions made explicit in [the proof](PROOF.md) and [
 4. The mixed-bracket theorem uses `David.confluence`. Single-step joinability is established independently.
 5. A HAL author deposit is not evidence that the typeset version has identical wording.
 
+## Review of the fresh-variable criterion
+
+A separate reading of [the note](CRITERION.md) and its three Lean modules checked the quantifiers and the direction of the paths. There are two different uses of freshness.
+
+- `OneFresh` chooses a name per pair for a logical implication. In Minari’s cancellation case, we instantiate the proof with that name. We do not assume the tested reduction respects variable renaming. Under the stated hypotheses this condition is equivalent to testing every fresh name.
+- `OneName` chooses a name per term that makes an actual bracket contraction an identity. The review checked what happens when the source and target use different names. The proof chooses the name for the substituted source. The target stays fresh, and merge and shrink take its bracket to the canonical result. The final example checks a pair of different terms that actually join despite disjoint successful names.
+
+Review also clarified that `WithBracket David.block` recovers exactly the contextual Definition 10 relation. `WithBracket outer` replaces the bracket in its lifting rule. The simulation theorem is independent of confluence. Its application to the designated-name system uses the repaired development route.
+
 ## Reproducibility
 
-[The clean run](evidence/replay.txt) checks 24 library modules and [56 exact axiom sets](evidence/axioms.txt). The source digest covers the Lean library, Check.lean, the dependency check, the Lake project and manifest, and the toolchain pin. The build uses no third-party dependency and no existing project object files. Both routes import only Strong.Core and Strong.Basic in common. The root module imports every proof module, including the negative tests and the textbook comparison.
+[The clean run](evidence/replay.txt) checks 27 library modules and [83 exact axiom sets](evidence/axioms.txt). The source digest covers the Lean library, Check.lean, the dependency check, the Lake project and manifest, and the toolchain pin. The build uses no third-party dependency and no existing project object files. Both routes import only Strong.Core and Strong.Basic in common. The root module imports every proof module, including the negative tests and the textbook comparison.
 
 The two confluence proofs depend on `propext` and `Quot.sound`. They use no choice axiom. The early proof used a generic equality simplifier that pulled in a classical order instance. Specializing the computation on natural numbers removed that dependency. The counterexamples to Theorem 13, Lemma 24 and confluence in Lemma 44 are axiom-free. [Check.lean](Check.lean) restates the main signatures, and [the verifier](scripts/check.py) rejects a changed axiom list, an omitted module or a change in the staged inputs during replay.
 
-[An additional check](scripts/Dependencies.lean) reads the elaborated proof terms. It follows references to project declarations and tests named dependencies for six results. For example, the auxiliary transfer uses the development diamond and Theorem 12. It does not use either final confluence theorem. The test runs separately from the proof library.
+[An additional check](scripts/Dependencies.lean) reads the elaborated proof terms. It follows references to project declarations and tests named dependencies for twelve results. For example, the auxiliary transfer uses the development diamond and Theorem 12. It does not use either final confluence theorem. The criterion and outermost repair use Minari’s elimination and neither final confluence theorem. The simulation uses the canonical substitution lemma, with neither confluence theorem nor transitivity elimination. The last confluence result for designated names uses `David.confluence`. The check runs separately from the proof library.
+
+The first 56 axiom results agree with the original checkpoint. The additional 27 include the new definitions, positive results and negative examples. All are axiom-free or use only `propext` or `propext` together with `Quot.sound`. The explicit failed fresh test is axiom-free.
 
 The fresh replay uses Lean's own `leanchecker --fresh Strong`. It starts with an empty environment and replays the imported constants. It does not provide an independent kernel implementation or verify that the informal source was transcribed correctly. Source comparison and mathematical review address that separate question.
 

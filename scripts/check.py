@@ -6,7 +6,6 @@ import json
 import os
 from pathlib import Path
 import re
-import shutil
 import subprocess
 import tempfile
 
@@ -58,7 +57,8 @@ def main():
     check(len(names) == len(set(names)) == len(expected), "Duplicate or missing axiom checks")
     check({line.split("'")[1] for line in expected} == set(names), "Axiom names differ")
     for line in expected:
-        check(line.endswith((" does not depend on any axioms", " depends on axioms: [propext, Quot.sound]")),
+        check(line.endswith((" does not depend on any axioms", " depends on axioms: [propext]",
+                             " depends on axioms: [propext, Quot.sound]")),
               f"Unexpected axiom allowance {line}")
     Path("tmp").mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=ROOT / "tmp", prefix="replay-") as stage:
@@ -88,7 +88,9 @@ def main():
         check(result == expected, "\n".join(difflib.unified_diff(expected, result)))
         print(f"Checked the statements and {len(result)} exact axiom sets.")
         run("lake", "env", "lean", "scripts/Dependencies.lean")
-        print("Checked the named proof dependencies of six results.")
+        routes = re.findall(r"^  checkRoute (\S+)", Path("scripts/Dependencies.lean").read_text(), re.M)
+        check(len(set(routes)) == len(routes) == 12, "Missing or duplicated proof dependency checks")
+        print(f"Checked the named proof dependencies of {len(routes)} results.")
         # Strong imports every proof module. Replay its entire transitive environment.
         replay = run("lake", "env", "leanchecker", "--fresh", "Strong")
         if replay:
