@@ -2,7 +2,7 @@
 
 **Do two finite reductions of the same SKI term always lead to terms that can meet again? Yes.** [Curry and Hindley’s problem](https://tlca.di.unito.it/opltlca/opltlcasu8.html) asks for a direct proof for combinatory βη-strong reduction. The TLCA list credits René David and Pierluigi Minari with independent solutions.
 
-[**Read the main paper (PDF)**](paper/strong-reduction.pdf) · [Editable LaTeX](paper/strong-reduction.tex) · [Exact rules](Strong/Core.lean) · [Lean proof index](REVIEW.md#lean-proof-index)
+[**Read the main paper (PDF)**](paper/strong-reduction.pdf) · [Editable LaTeX](paper/strong-reduction.tex) · [Exact rules](Strong/Core.lean) · [Lean proof index](REVIEW.md#lean-proof-index) · [Download both papers’ LaTeX sources (ZIP)](https://raw.githubusercontent.com/mhenglein/TLCA-1-confluence-strong-reduction/refs/heads/main/paper/tlca-1-sources.zip)
 
 **What this project adds.** Lean verifies two proofs of the same theorem without assuming confluence of the lambda calculus. One [specializes Minari’s proof](Strong/Minari.lean). The other [repairs David’s development argument](Strong/David.lean). Both cover open terms without assuming termination.
 
@@ -36,4 +36,4 @@ python3 scripts/build_papers.py --check
 
 The [clean replay](evidence/replay.txt) checks 34 modules, [158 exact axiom sets](evidence/axioms.txt) and [dependencies of 25 results](scripts/Dependencies.lean). Both confluence results use only propositional extensionality and quotient soundness. See the [review record](REVIEW.md).
 
-To rebuild both PDFs, run `python3 scripts/build_papers.py`. See the [paper instructions](paper/README.md), [shared style](paper/tlca.sty) and [references](paper/references.tex).
+To rebuild both PDFs and the source ZIP, run `python3 scripts/build_papers.py` in the repository or extracted package. See the [build guide](paper/README.md), [shared style](paper/tlca.sty), [verification note](paper/references.tex), [BibTeX database](paper/references.bib) and [publication rules](AGENTS.md).

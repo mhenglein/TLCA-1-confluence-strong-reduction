@@ -23,13 +23,13 @@ The reviews identified distinctions made explicit in [the proof](paper/strong-re
 A separate reading of [the note](paper/fresh-variables.pdf) and the first three Lean modules checked the quantifiers and the direction of the paths. There are two different uses of freshness.
 
 - `OneFresh` chooses a name per pair for a logical implication. In Minari’s cancellation case, we instantiate the proof with that name. We do not assume the tested reduction respects variable renaming. Under the stated hypotheses this condition is equivalent to testing every fresh name.
-- `OneName` chooses a name per term that makes an actual bracket contraction an identity. The review checked what happens when the source and target use different names. The proof chooses the name for the substituted source. The target stays fresh, and merge and shrink take its bracket to the canonical result. The Section 4 example checks a pair of different terms that actually join despite disjoint successful names.
+- `OneName` chooses a name per term that makes an actual bracket contraction an identity. The review checked what happens when the source and target use different names. The proof chooses the name for the substituted source. The target stays fresh, and merge and shrink take its bracket to the canonical result. The [worked example](Strong/OneName.lean) checks two terms that join despite disjoint successful names.
 
 Review also clarified that `WithBracket David.block` recovers exactly the contextual Definition 10 relation. `WithBracket outer` replaces the bracket in its lifting rule. The simulation theorem is independent of confluence. Its application to the designated-name system uses the repaired development route.
 
 ## Review of the exact minimum
 
-[The new argument](paper/fresh-variables.pdf) concerns the allowed fixed policies of Section 3. It counts successful pairs (f, x) with x absent from f and A x (f x) literally equal to f. In particular it distinguishes a root return from eta choices used within a split.
+[The argument](paper/fresh-variables.pdf) concerns [allowed fixed policies](Strong/BracketPolicy.lean). It counts successful pairs (f, x) with x absent from f and A x (f x) literally equal to f. In particular it distinguishes a root return from eta choices used within a split.
 
 - An independent reviewer checked the upper bound by [expansion of S](Strong/Expansion.lean). The induction records how each step acts. An arbitrary path on f x cannot simply be cancelled. The three exceptional calls produce the expansion by nesting three lifts of one S contraction. The reverse path gives a cycle. The simulation uses neither confluence theorem, while confluence of the new relation uses the verified development proof.
 - A suggested stronger lower bound relied on S (K I) staying fixed when no bracket directly returns it. Its left child S can change. [The checked counterexample](Strong/ThreeTests.lean) gives a path to I without any successful name for S (K I).
@@ -83,6 +83,15 @@ The first 120 axiom reports match [the earlier three-input result](https://githu
 | A common proof for the literal table | [three_via_opening](Strong/Pattern.lean) |
 | Every fresh name or none, and infinitely many literal successes | [all_fresh and infinitely_many_names](Strong/Orbits.lean) |
 | Exact patterns up to permutation, with a lower bound by weight | [uniform_orbits, minimum_mass and minimum_orbits](Strong/Orbits.lean) |
+
+## Review of the two articles
+
+Two internal AI readers compared the new LaTeX with [the previous papers](https://github.com/mhenglein/TLCA-1-confluence-strong-reduction/tree/f58809474d39b99aaa951c35af352e66f206f8e7/paper) and the corresponding Lean proofs. They read the mathematics before checking the code. The revision changes presentation and keeps the Lean library, proof dependencies and axiom records unchanged.
+
+- The main paper now makes explicit that the bound on simulated steps uses the fixed union of flexible and contextual auxiliary reduction. The first reader checked this against [the proof of the mixed result](Strong/Choices.lean), the six head prefixes, strict decrease in the two mixed diamond cases and the [labelled rules](Strong/David/Labels.lean).
+- The companion distinguishes literal inputs from patterns under renaming. The second reader checked the three paths for partial applications of S, [the path induction](Strong/Expansion.lean), the hypotheses on the [chain of successful inputs](Strong/Minimum.lean) and the [lower bound by weight](Strong/Orbits.lean). Both readers rechecked the clarifications.
+
+The [publication rules](AGENTS.md) and [build guide](paper/README.md) govern future updates. The two articles have 11 pages each. All 22 pages were rendered and inspected. The PDFs retain the earlier links and add 65 links to individual Lean declarations at the two pinned revisions. Building from the [standalone sources](paper/tlca-1-sources.zip) reproduces both PDFs and the archive byte for byte.
 
 ## Reproducibility
 

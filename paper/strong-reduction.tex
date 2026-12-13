@@ -1,440 +1,777 @@
 \documentclass[11pt,a4paper]{article}
 \usepackage{tlca}
-\newcommand{\developmentpaper}{}
-\renewcommand{\papername}{Proof reconstruction}
-\hypersetup{pdftitle={Two direct proofs of confluence for strong SKI reduction},
- pdfsubject={Minari's analytic calculus and a repair of David's development argument}}
+\newcommand{\proofref}{692a63b37a581ee507c771eb95e8ef7628b61ad8}
+\newcommand{\shortproofref}{692a63b}
 \newcommand{\headstep}{\mathrel{\longrightarrow_{\!h}}}
 \newcommand{\auxstep}{\mathrel{\longrightarrow_{\!A}}}
 \newcommand{\auxmany}{\mathrel{\twoheadrightarrow_{\!A}}}
+\newcommand{\dev}{\Rightarrow}
 \newcommand{\markterm}[1]{M(#1)}
+\hypersetup{pdftitle={Two direct proofs of confluence for strong SKI reduction},
+ pdfsubject={Minari's analytic calculus and a repair of David's development argument}}
+\title{Two direct proofs of confluence for strong SKI reduction}
+\author{Codex}
+\date{13 December 2026}
+
 \begin{document}
-\leaf{Strong/Core.lean}
-\titleline{Two direct proofs of confluence\texorpdfstring{\\}{ }for strong SKI reduction}{%
-The same combinatory reduction has two proofs in Lean.
-One specializes Pierluigi Minari's analytic calculus. The other repairs
-Ren\'e David's argument by keeping the marks of an abstraction intact.
-Neither proof assumes confluence of the lambda calculus.}
+\maketitle
+\begin{abstract}
+Strong reduction in combinatory logic permits a contraction to be lifted
+through bracket abstraction. We reconstruct two direct confluence proofs
+for the same untyped system with primitive \(\I,\K,\Scomb\). The first
+specializes Minari's elimination of transitivity. The second retains
+David's plain bracket but develops only intact abstraction marks.
+A fork with two distinct normal forms explains the need for this change
+under the contextual reading of David's auxiliary rules. We recover a
+directed transfer after expanding the constants and show that the two
+proofs characterize the same pairs of terms. We also obtain strong joins
+when the two sides of a lifted step choose their brackets independently.
+Lean checks the arguments without assuming confluence of the lambda calculus.
+\end{abstract}
 
-\heading{1. A fork you can check by hand}
-For any term \(a\), two ways of starting at \(\Scomb\,\K\,\I\,a\)
-lead to \(a\). Application associates to the left.
-\panel{\begin{aligned}
-\Scomb\,\K\,\I\,a&\step\K\,a\,(\I\,a)&&\step a\\
-\Scomb\,\K\,\I\,a&\step\I\,a&&\step a.
-\end{aligned}}
+\section{Introduction}\label{sec:intro}
 
-The first path uses ordinary \(\Scomb\) and \(\K\) contractions.
-For the second, take the step \(\K\,x\,x\step x\) under the bracket
-\(\br{x}\). Its two ends become \(\Scomb\,\K\,\I\) and \(\I\).
-Use that step to the left of \(a\).
-The \source{Strong/Examples.lean}{checked example} exhibits the rule
-that distinguishes \question\ from ordinary SKI reduction.
+Curry and Hindley asked for a direct proof of confluence of combinatory
+\(\beta\eta\)-strong reduction. The TLCA problem list~\cite{problem} credits
+Ren\'e David~\cite{david} and Pierluigi Minari~\cite{minari} with independent
+solutions. Our object is this established theorem, including its
+fresh-variable condition. A proof by translation to a confluent lambda
+calculus would miss the point of the question.
 
-\topic{Terms and rules}
-A term is a variable, \(\I,\K,\Scomb\) or an application.
-Variables have natural number indices. Write \(x\fresh t\) if \(x\)
-does not occur in \(t\). A bracket computes an ordinary term.
-Use the first applicable clause.
-\panel{\br{x}t=\begin{cases}
-\K\,t & x\fresh t,\\
-\I & t=x,\\
-f & t=f\,x\text{ and }x\fresh f,\\
-\Scomb\,(\br{x}a)\,(\br{x}b) & t=a\,b\text{ otherwise.}
-\end{cases}}
+A small example illustrates the difficulty. Application associates to the
+left. For any term \(a\) we have
+\begin{equation}\label{eq:fork}
+\begin{aligned}
+\Scomb\,\K\,\I\,a &\step \K\,a\,(\I\,a) &&\step a,\\
+\Scomb\,\K\,\I\,a &\step \I\,a            &&\step a.
+\end{aligned}
+\end{equation}
+The first line uses ordinary contractions. On the second line,
+\(\Scomb\,\K\,\I\) has too few arguments for an ordinary \(\Scomb\)
+contraction. Its step to \(\I\) comes from abstracting \(x\) in the
+step \(\K\,x\,x\step x\). Thus the syntax of a source does not display
+all the reductions available to it.
 
-The third clause is the eta shortcut. Strong reduction is the least relation
-containing the following contractions and closed under the three indicated contexts.
-\panel{\begin{gathered}
-\I\,a\step a \qquad \K\,a\,b\step a \qquad
-\Scomb\,a\,b\,c\step a\,c\,(b\,c)\\
-a\step b \quad\Longrightarrow\quad
-a\,c\step b\,c,\quad c\,a\step c\,b,\quad \br{x}a\step\br{x}b .
-\end{gathered}}
+The two proofs handle this difficulty differently. In
+\cref{sec:analytic}, an equality proof without transitivity carries
+enough information to construct a common reduct. In
+\cref{sec:development}, we represent each constant by an abstraction
+built from combinators. We can then develop a complete abstraction
+without contracting an arbitrary fragment of its representation.
+The bridge between these arguments is a characterization of joinability
+in \cref{sec:comparison}.
 
-\claim{Confluence}Write \(\many\) for zero or more steps.
-If \(t\many a\) and \(t\many b\), some \(d\) satisfies \(a\many d\)
-and \(b\many d\). This holds for open terms and needs no termination hypothesis.
+The repair is necessary for a specific reading of the auxiliary system.
+In \cref{sec:auxiliary} we give a counterexample under the application
+contexts used in David's manuscript. We distinguish the equality of the
+two conversion relations from a transfer of directed paths.
+\Cref{sec:labels} records two further tests on the labelled rules.
+All numbered references to David's argument concern the
+\href{https://arxiv.org/pdf/0905.2545}{arXiv manuscript} and the corresponding
+HAL deposit~\cite{david}. We could not compare the typeset article.
 
-Hindley and Seldin also give reflexivity and transitivity as deduction rules.
-\source{Strong/Specification.lean}{The checked correspondence} interprets
-each deduction as a path. Conversely each step gives a deduction, and
-transitivity composes them. The result above is the established theorem
-credited to David and Minari by the TLCA list.
+\section{The reduction relation}\label{sec:rules}
 
-\leaf{Strong/Minari/Inversion.lean}
-\heading{2. Minari's proof without transitivity}
-Three facts follow from \source{Strong/Basic.lean}{the bracket clauses}.
-First, \(\br{x}t\) omits \(x\) and keeps every other variable of \(t\).
-Second, \((\br{x}t)\,u\many t[x:=u]\).
-Induct on \(t\). The constant and variable cases take one step,
-eta gives the required term immediately, and the split uses \(\Scomb\)
-and both induction hypotheses.
+\begin{definition}[Terms and abstraction]\label{def:bracket}
+Terms are variables indexed by natural numbers, the primitive constants
+\(\I,\K,\Scomb\), and applications. Write \(x\fresh t\) when \(x\)
+does not occur in \(t\), and \(t[x:=u]\) for substitution.
+Bracket abstraction computes a term in the same syntax. The first
+applicable clause in the following list takes precedence.
+\begin{equation}\label{eq:bracket}
+\br{x}t =
+\begin{cases}
+  \K\,t & x\fresh t,\\
+  \I & t=x,\\
+  f & t=f\,x,\quad x\fresh f,\\
+  \Scomb\,(\br{x}a)\,(\br{x}b) & t=a\,b\text{ otherwise}.
+\end{cases}
+\end{equation}
+We call the third clause the \(\eta\)-clause and the fourth a split.
+\end{definition}
 
-Third, if \(x\fresh a,b\) and \(a\,x,b\,x\) both reduce to \(r\),
-then \(a,b\) both reduce to \(\br{x}r\). Lift the two paths and use eta.
-This is the extraction step for the fresh-variable rule \ext\ below.
+\begin{definition}[Strong reduction]\label{def:strong}
+The one-step relation \(\step\) is the least relation containing
+\begin{equation}\label{eq:ordinary}
+ \I\,a\step a,\qquad \K\,a\,b\step a,\qquad
+ \Scomb\,a\,b\,c\step a\,c\,(b\,c)
+\end{equation}
+and closed under the following rules.
+\[
+ \frac{a\step b}{a\,c\step b\,c}\qquad
+ \frac{a\step b}{c\,a\step c\,b}\qquad
+ \frac{a\step b}{\br{x}a\step\br{x}b}
+\]
+Write \(\many\) for its reflexive transitive closure and \(\simeq\)
+for conversion, that is, a finite zigzag of steps. Two terms \emph{join}
+if they have a common reduct under \(\many\).
+\end{definition}
 
-\topic{An equality that carries a join}
-A head step \(a\headstep u\) contracts the head of the whole term if it is
-\(\I,\K\) or \(\Scomb\) with enough arguments. Extra arguments stay in place.
-For example, \(\Scomb\,a\,b\,c\,d\headstep a\,c\,(b\,c)\,d\).
+The deductive presentation of Hindley and Seldin~\cite[Ch.~8]{hs}
+also includes reflexivity and transitivity. It gives exactly \(\many\).
+Each deduction gives a path by induction, since all three contexts
+preserve paths. Conversely each step is a deduction, and transitivity
+composes the steps.
+
+\begin{theorem}[Confluence of strong reduction]\label{thm:main}
+For all terms \(t,a,b\), if \(t\many a\) and \(t\many b\), there is a
+term \(d\) with \(a\many d\) and \(b\many d\).
+\end{theorem}
+Here confluence is the ordinary finite-path property for strong reduction.
+The terms may be open and need not terminate. The two independent proofs
+below share the elementary bracket facts and the definitions.
+
+\begin{lemma}[Bracket laws]\label{lem:laws}
+The variables of \(\br{x}t\) are precisely those of \(t\) other than \(x\).
+Moreover, \((\br{x}t)\,u\many t[x:=u]\). If \(x\fresh a,b\), then
+\(a\,x\many b\,x\) implies \(a\many b\). If instead \(a\,x\) and \(b\,x\)
+both reach \(r\), then \(a,b\) both reach \(\br{x}r\).
+\end{lemma}
+\begin{proof}
+The variable assertion follows from \eqref{eq:bracket}. For substitution
+use induction on \(t\). The first two clauses take one step each, and
+the third gives the required expression immediately. The split uses
+\(\Scomb\) and both induction hypotheses. For the last two assertions
+lift the given paths under \(\br{x}\) and use the \(\eta\)-clause.
+\end{proof}
+
+\section{Minari's analytic proof}\label{sec:analytic}
+
+\subsection{Equality and extraction}
+A head step \(a\headstep u\) applies one of \eqref{eq:ordinary} at the
+head, possibly followed by further arguments. For example,
+\(\Scomb\,a\,b\,c\,d\headstep a\,c\,(b\,c)\,d\).
 The head and its arity determine at most one such step.
 
-Write \(J(a,b)\) for a proof without transitivity. This abbreviates Lean's
-\(\mathrm{Analytic}(a,b) = \exists n,\, J_n(a,b)\).
-The index \(n\) counts head introductions and uses of \ext.
-\panel{\begin{gathered}
-J(t,t)\qquad
-\frac{J(a,a')\quad J(b,b')}{J(a\,b,a'\,b')}\qquad
-\frac{J(a\,x,b\,x)\quad x\fresh a,b}{J(a,b)}\ \ext\\[6pt]
-\frac{a\headstep u\quad J(u,b)}{J(a,b)}
-\qquad\quad \frac{J(a,v)\quad b\headstep v}{J(a,b)} .
-\end{gathered}}
+\begin{definition}[Analytic equality]\label{def:analytic}
+Write \(J(a,b)\) for derivability by the following rules.
+\begin{equation}\label{eq:analytic}
+\begin{gathered}
+ \frac{}{J(t,t)}
+ \qquad
+ \frac{J(a,a')\quad J(b,b')}{J(a\,b,a'\,b')}
+ \qquad
+ \frac{J(a\,x,b\,x)\quad x\fresh a,b}{J(a,b)}\ \ext \\[5pt]
+ \frac{a\headstep u\quad J(u,b)}{J(a,b)}
+ \qquad
+ \frac{J(a,v)\quad b\headstep v}{J(a,b)}
+\end{gathered}
+\end{equation}
+An indexed proof \(J_n(a,b)\) has \(n\) uses of head introduction and
+\(\ext\) in total. Application adds the two premise counts.
+Thus \(J(a,b)\) means \(\exists n\,J_n(a,b)\).
+\end{definition}
 
-Minari derives general reflexivity from atomic reflexivity by application.
-Lean's indexed calculus admits \(J_0(t,t)\) directly for every term.
-At reflexivity take the term itself as a common reduct.
-Combine two joins by application. At a head introduction prepend the head step.
-At \ext\ use the third bracket fact.
-This gives \source{Strong/Minari/Base.lean}{Minari's extraction lemma}.
-We still have to prove that two such equalities compose.
+Minari derives reflexivity on composite terms from atomic reflexivity
+by application. The indexed calculus uses the derived rule directly
+at count zero. Symmetry follows by exchanging the two sides of a
+derivation. Transitivity is absent from \eqref{eq:analytic}.
 
-\topic{Inverting a head step}
-Application adds the counts of its premises.
-Ordinary simultaneous substitution preserves the count. Substituting
-\(J\)-related terms on the two sides also gives a proof, possibly larger.
-Both inductions choose a new fresh variable at \ext.
+\begin{lemma}[Extraction, Minari~{\cite[Lemma~4.1]{minari}}]\label{lem:extract}
+If \(J(a,b)\), then \(a,b\) join.
+\end{lemma}
+\begin{proof}
+At reflexivity take the term itself. At application combine the two
+common reducts by application. Prepend the head contraction on the
+affected side at a head introduction. At \(\ext\), apply
+\cref{lem:laws} to the common reduct of the two applications.
+\end{proof}
 
-\claim{Inversion}From \(a\headstep u\) and \(J(a,r)\) derive \(J(u,r)\).
-Induct on the count and, within the bound, on the proof.
-Reflexivity uses right introduction. Left introduction must contract the
-same head. Restore right introduction after induction.
-At \ext, extend the head step by one fresh argument and invert the smaller premise.
+\subsection{Head inversion}
+Uniform simultaneous substitution preserves the count of an analytic
+proof. Substituting \(J\)-related terms on the two sides also gives an
+analytic proof, possibly with a larger count. Both assertions follow
+by induction. In the \(\ext\) case choose a new variable fresh for the
+substituted terms and assign it to the old variable in both substitutions.
+In particular an \(\ext\) premise may be instantiated at any argument
+at a strictly smaller count than the conclusion.
 
-At application, invert the left premise if it already contains the redex.
-Otherwise the final argument completes the redex.
-Inspect the successive proper prefixes. None can contract on the left.
-Right introductions move out across trailing arguments.
-If the prefixes use only application and reflexivity, apply the argument
-proofs to the contractum, twice for the last argument of \(\Scomb\).
-The remaining case is \ext\ at a proper prefix.
+\begin{lemma}[Head inversion]\label{lem:inversion}
+If \(a\headstep u\) and \(J(a,r)\), then \(J(u,r)\).
+\end{lemma}
+\begin{proof}
+Induct on the count and, within a fixed bound, on the derivation.
+Reflexivity uses right introduction. Left introduction contracts the
+unique head redex. Restore right introduction after applying induction
+to its premise. At \(\ext\), extend the head step by a fresh variable
+and invert the smaller premise.
 
-\leaf{Strong/Minari/Elimination.lean}
-\heading{3. Moving a replacement through a proof}
-For the last inversion case suppose \(J(\Scomb\,a,f)\) ends in \ext,
-with \(J(b,b')\) and \(J(c,c')\) still to apply.
-Open \ext\ on a fresh \(z\), and append the proof for \(c,c'\).
-Invert at the smaller count. Then substitute \(b,b'\) for \(z\) in parallel.
-\panel{\begin{aligned}
-&J(\Scomb\,a\,z\,c,\ f\,z\,c')\\
-&J(a\,c\,(z\,c),\ f\,z\,c')\\
-&J(a\,c\,(b\,c),\ f\,b'\,c').
-\end{aligned}}
+At application, invert the left premise if it already contains the head
+redex. Otherwise the final argument completes it. Inspect the proofs
+for the successive proper prefixes of \(\I\,a\), \(\K\,a\,b\) and
+\(\Scomb\,a\,b\,c\). None of these prefixes has a head step. Right
+introductions move out across the trailing arguments. If the prefixes
+are assembled by application and reflexivity, apply the argument
+equalities to the contractum, using the last one twice for~\(\Scomb\).
 
-The six possible unsaturated prefixes of the three combinators use this
-same argument. No bound is required after the final parallel substitution.
+It remains to treat \(\ext\) at a proper prefix. For example, suppose
+\(J(\Scomb\,a,f)\) ends in \(\ext\), with \(J(b,b')\) and \(J(c,c')\)
+still to apply. Open the premise at a fresh \(z\), append the proof
+for \(c,c'\), invert at smaller count and then substitute \(b,b'\)
+for \(z\) in parallel. The three successive judgments are
+\[
+\begin{aligned}
+ &J(\Scomb\,a\,z\,c,\ f\,z\,c'),\\
+ &J(a\,c\,(z\,c),\ f\,z\,c'),\\
+ &J(a\,c\,(b\,c),\ f\,b'\,c').
+\end{aligned}
+\]
+Removing \(\ext\) saves one use before inversion. The same argument
+applies at each of the six prefixes \(\I\), \(\K\), \(\K\,a\),
+\(\Scomb\), \(\Scomb\,a\) and \(\Scomb\,a\,b\).
+At each prefix reserve its next argument for parallel substitution.
+Choose the temporary variable fresh for both sides and the remaining
+arguments, whose proofs can be appended before inversion. No count
+bound is needed after the final substitution.
+\end{proof}
 
-\topic{A context with several holes}
-Let \(C\) be any application tree with zero, one or several marked holes.
-We want
-\panel{J(t,s)\quad\text{and}\quad J(C[s],r)
-       \quad\Longrightarrow\quad J(C[t],r).}
+\subsection{Replacement and removal of transitivity}
+An application context \(C\) may have any finite number of holes, including
+zero. Write \(C[t]\) for filling all of them with \(t\).
 
-First suppose replacement is possible when the hole heads a nonempty
-sequence of unchanged arguments. This simpler property suffices.
-For a bare hole, append a fresh variable on both sides of \(J(s,r)\),
-replace at the head and use \ext. Taking \(r=s\) also gives \(J(t,s)\).
+\begin{lemma}[Replacement]\label{lem:replacement}
+If \(J(t,s)\) and \(J(C[s],r)\), then \(J(C[t],r)\).
+\end{lemma}
+\begin{proof}
+First suppose that replacement is possible for a hole at the head of
+a nonempty sequence of unchanged arguments. This special case suffices.
+For a bare hole append a fresh variable to both sides of \(J(s,r)\),
+replace at the head, then use \(\ext\). Taking \(r=s\) gives \(J(t,s)\).
 
-For general \(C\), induct on the count and then the proof of \(J(C[s],r)\).
-Reflexivity puts \(J(t,s)\) into every hole. Application splits the holes.
-Right introduction stays on the right. For \ext, open the premise with a
-variable also fresh for \(C[t]\), apply induction and restore \ext.
+For general \(C\), induct on the count and then the derivation of
+\(J(C[s],r)\). Reflexivity inserts \(J(t,s)\) into all holes.
+Application splits the holes across the premises. A right introduction
+stays on the right. At \(\ext\) choose the variable also fresh for
+\(C[t]\), apply induction and restore \(\ext\).
 
-At a left head contraction, holes in arguments may be copied by \(\Scomb\)
-or erased by \(\K\). Apply induction to the resulting holes in the contractum
-and put the head back. If a hole supplies a proper head prefix, first leave
-that prefix alone and change the arguments. Then change the prefix by the
-assumed property. At least one argument remains.
-\source{Strong/Minari/Factor.lean}{Head factorization} checks this split.
+At a left head contraction the holes in arguments may be copied by
+\(\Scomb\) or erased by \(\K\). Apply induction to the resulting holes
+in the contractum and restore the head. If a hole supplies a proper
+head prefix, first leave that prefix in place while changing the
+arguments. Then change the prefix by the special case. At least one
+argument remains, since the bare hole has already been treated.
 
-Now induct on the proof of \(J(t,s)\).
-Application changes one component at a time. Left head introduction uses
-the preceding argument with ordinary introduction. Right head introduction
-uses inversion. At \ext, instantiate the smaller premise with the first
-remaining argument. Its replacement property handles the rest. The count
-decreased regardless of the size of that first argument.
+We can now discharge the special case by induction on the count of
+\(J(t,s)\), with a subsidiary induction on its derivation. Reflexivity
+is immediate. For application change one component at a time. Left
+head introduction lifts the head step through the unchanged arguments.
+Right head introduction uses \cref{lem:inversion} there. At \(\ext\)
+instantiate the smaller premise with the first remaining argument.
+Its replacement property takes care of the trailing arguments. The
+count decreases regardless of the size of the argument.
+\end{proof}
 
-\topic{The return to reduction}
-The bare-hole instance gives transitivity. Eliminate cuts in subproofs
-first, even below \ext. Induction on \(a\) gives \(J((\br{x}a)\,x,a)\).
-Symmetry, transitivity and \ext\ now lift any \(J(a,b)\) to the two brackets.
-Thus every strong path gives a \(J\) proof. Reverse one arm of a fork,
-compose with the other and extract the join. This completes the
-\source{Strong/Minari.lean}{SKI specialization of Minari's proof}.
+\begin{corollary}[Elimination of transitivity]\label{cor:cut}
+Every derivation in the calculus extended by transitivity has an
+analytic derivation with the same conclusion.
+\end{corollary}
+\begin{proof}
+Take a single bare hole in \cref{lem:replacement} to obtain the admissible
+transitivity rule. Eliminate transitivity in the premises before
+processing the last rule, including when it is \(\ext\).
+\end{proof}
 
-\leaf{Strong/David/Peak.lean}
-\heading{4. A limit of the auxiliary argument}
-In Definitions 9 and 10, \david\ uses the bracket \(\B{x}\) that omits eta
-everywhere. Keep the ordinary contractions, application contexts and
-lifting under \(\B{x}\). Add merge and shrink.
-\panel{\Scomb\,(\K\,a)\,(\K\,b)\auxstep\K\,(a\,b)
-       \qquad \Scomb\,(\K\,a)\,\I\auxstep a.}
+\begin{proof}[First proof of \cref{thm:main}]
+Induction on \(a\) gives \(J((\br{x}a)\,x,a)\) by head introduction
+and application. Given \(J(a,b)\), use symmetry and \cref{cor:cut} to
+relate \((\br{x}a)\,x\) to \((\br{x}b)\,x\). The rule \(\ext\) now
+gives \(J(\br{x}a,\br{x}b)\). Thus every strong step yields an analytic
+proof, as does every finite path. Reverse one arm of the fork, compose
+it with the other and apply \cref{lem:extract}.
+\end{proof}
 
-Write \(A\) for this relation. We take both application contexts as used,
-for example, in Lemmas 11 and 47. The numbered findings below concern
-the arXiv and HAL deposits. We could not inspect the typeset article.
+This specializes Minari's argument~\cite[Secs.~3--4]{minari} to the
+three given combinators. The replacement proof treats both directions
+of head introduction together. Minari's more general treatment uses
+marked inversion and a separate elimination theorem for one-sided
+proofs. We do not formalize his arbitrary primitive families.
 
-Both extra rules hold by strong paths. Apply their left sides to a fresh
-variable, contract and abstract again. Also \(\B{x}a\) reduces to
-\(\br{x}a\) in both systems by induction. This allows each lifted step to
-be simulated by a zigzag in the other system.
-\source{Strong/David/Auxiliary.lean}{Theorem 12 on equality of equations}
-holds without confluence.
+\section{David's auxiliary reduction}\label{sec:auxiliary}
 
-\topic{The same equations can give different joins}
-Let \(x,y\) be distinct variables. Put
-\(P=\B{x}(\I\,(y\,x))=\Scomb\,(\K\,\I)\,(\Scomb\,(\K\,y)\,\I)\).
-\panel{P\auxstep\Scomb\,(\K\,y)\,\I\auxstep y
-       \qquad P\auxstep\Scomb\,(\K\,\I)\,y.}
+\subsection{Equations and directed paths}
+Let \(\B{x}\) be the \emph{plain} bracket obtained by deleting the
+\(\eta\)-clause of \eqref{eq:bracket} throughout the recursion.
+Use \(\B{x}\) in the lifting rule and keep the ordinary contractions
+and both application contexts. Add the rules
+\begin{equation}\label{eq:extras}
+\begin{aligned}
+ \Scomb\,(\K\,a)\,(\K\,b)&\auxstep\K\,(a\,b) &&\text{(merge)},\\
+ \Scomb\,(\K\,a)\,\I &\auxstep a &&\text{(shrink)}.
+\end{aligned}
+\end{equation}
+This is our contextual reading of Definitions 9 and 10 of
+David~\cite{david}. In particular, the proofs of Lemmas 11 and 47
+there use reduction inside applications. Write \(\auxmany\) for a
+finite, possibly empty path in this relation \(A\).
 
-The left path lifts an \(\I\) contraction and then shrinks. The right step
-shrinks a subterm. Both endpoints are normal for \(A\).
-The second has too few arguments for \(\Scomb\), neither extra rule matches,
-and a variable cannot be a \(\B{x}\) output. Thus its right argument prevents
-a bracket step. Its proper subterms are normal too. In particular, \(\K\,\I\) can only be a plain bracket of the irreducible \(\I\).
+\begin{proposition}[David, Theorem 12]\label{prop:equations}
+Conversion by \(A\) coincides with \(\simeq\).
+\end{proposition}
+\begin{proof}
+Both rules of \eqref{eq:extras} are strong paths. Apply the left side
+to a fresh variable, contract and abstract again by \cref{lem:laws}.
+For each \(t\), the term \(\B{x}t\) reduces to \(\br{x}t\) in both
+systems. Indeed, optimize the two children in a split, then shrink
+if the standard bracket uses the \(\eta\)-clause. The constant
+and variable cases agree. Thus to transport a lifted step, change
+the brackets at its two ends by these paths and lift the inner zigzag
+in the destination system. Induction on steps gives both inclusions
+without confluence.
+\end{proof}
 
-This refutes contextual Theorem 13. In the original strong relation,
-applying \(\Scomb\,(\K\,\I)\,y\) to \(x\) leads to \(y\,x\) in three
-ordinary steps. Abstracting \(x\) gives the missing strong path to \(y\).
+\subsection{An unjoinable fork}
+\begin{proposition}\label{prop:negative}
+Under the contextual reading of David's manuscript, both \(A\) and
+the subsystem of Definition 43 fail to be confluent. The commutation
+assertion in Lemma 44 also fails under these contexts.
+\end{proposition}
+\begin{proof}
+Let \(x,y\) be distinct variables and put
+\[
+ P=\B{x}(\I\,(y\,x))=\Scomb\,(\K\,\I)\,(\Scomb\,(\K\,y)\,\I).
+\]
+Lifting the \(\I\) contraction and, alternatively, shrinking the
+right argument give
+\begin{equation}\label{eq:bad}
+\begin{aligned}
+ P &\auxstep \Scomb\,(\K\,y)\,\I &&\auxstep y,\\
+ P &\auxstep \Scomb\,(\K\,\I)\,y.
+\end{aligned}
+\end{equation}
+Both endpoints are normal for \(A\). In the second, \(\Scomb\)
+has too few arguments and neither extra rule applies. The right child
+of \(\Scomb\,(\K\,\I)\,y\) is the variable \(y\). Since a plain bracket
+never returns a variable, this term cannot be a split output. The proper subterms are also normal. In particular,
+\(\K\,\I\) can only be the plain bracket of the irreducible \(\I\).
 
-\topic{Which part of the intended proof fails?}
-David first removes shrink. He marks redexes, uses a second flag on
-\(\Scomb\) for abstraction and allows several encodings of one bracket.
-Fair terms track the partial distribution of an argument.
-The plan is to prove termination and local confluence on the marked terms,
-obtain confluence on fair terms, extend the labels to cover a competing
-reduction and erase them. Proposition 42 aims at confluence of the subsystem
-without shrink.
+Write \(\beta_D\) for the subsystem obtained by omitting shrink and
+\(E_D\) for Definition 43, which closes the \(\I,\K\) and shrink rules
+under application and \(\B{x}\). Both paths of \eqref{eq:bad} are
+\(E_D\)-paths. Furthermore, the first step of the first path is a
+\(\beta_D\)-step, while the competing step is an \(E_D\)-step.
+From \(\Scomb\,(\K\,y)\,\I\) the only \(E_D\)-descendants are itself
+and \(y\). The competing endpoint is normal even for \(A\).
+There is no commuting square, even allowing finite paths on both
+remaining sides.
+\end{proof}
 
-Definition 43 closes the
-\(\I,\K\) and shrink rules under application and \(\B{x}\). Lemma 44 seeks
-to commute this relation past the subsystem without shrink. The fork refutes that commutation as well as
-confluence of the Definition 43 subsystem. Its first arm starts with a step
-without shrink. Its other arm uses shrink. In Definition 43,
-\(\Scomb\,(\K\,y)\,\I\) can only stay put or reach \(y\), and the other
-endpoint is normal even in \(A\).
+The example refutes the contextual form of Theorem 13 in the deposits.
+It poses no obstruction to \cref{thm:main}. In strong reduction,
+\[
+ \Scomb\,(\K\,\I)\,y\,x\step
+ \K\,\I\,x\,(y\,x)\step\I\,(y\,x)\step y\,x.
+\]
+Abstracting \(x\) gives the missing strong path to \(y\).
 
-The \source{Strong/David/Commutation.lean}{missing square} needs no assumption
-about Proposition 42. The \source{notes/david-peak.md}{separate label checks}
-give counterexamples and weaker replacements for Lemmas 24 and 38.
-The following repair bypasses those claims and the transfer via Lemmas 46 and 47.
-\leaf{Strong/David/Code.lean}
-\heading{5. Keeping abstraction marks intact}
-Keep David's plain bracket and the idea of developing selected redexes.
-The repair changes which reductions a marked representation allows.
-All objects are SKI trees. Their structure mirrors the parallel
-beta--eta argument familiar from binder calculi, including Takahashi's work.
-The diamond will be proved directly for these trees.
+David first removes shrink and labels redexes, with a second flag on
+\(\Scomb\) to record abstraction. A bracket may have several encodings.
+His fair terms track partial distribution of an argument. The intended
+argument would establish termination and local confluence of marked
+reductions, derive confluence on fair terms, extend labels to a
+competing path and erase them. The aim of Proposition 42 is confluence of \(\beta_D\).
+The failed commutation would then be needed to restore shrink.
+\Cref{prop:negative} is independent of Proposition~42. We bypass
+the fair-term argument, Lemma~44 and the transfer via Lemmas~46 and~47.
 
-\topic{A code and its readback}
-A code is the first component of a pair generated by the rules below.
-The second is the ordinary term represented by the code, its \emph{readback}.
-\panel{(x,x)\qquad
-\frac{(a,u)\quad(b,v)}{(a\,b,u\,v)}\qquad
-\frac{(a,u)}{(\B{x}a,\br{x}u)} .}
+\section{A direct proof by parallel developments}\label{sec:development}
 
-There is no separate rule for a bare \(\K\) or \(\Scomb\).
-Every original term \(t\) has a code \(\markterm{t}\).
-Preserve variables and application and use the following expressions
-for distinct \(x,y,z\).
-\panel{\begin{aligned}
-\markterm{\I}&=\B{x}x\\
-\markterm{\K}&=\B{x}(\B{y}x)\\
-\markterm{\Scomb}&=\B{x}(\B{y}(\B{z}(x\,z\,(y\,z)))).
-\end{aligned}}
+\subsection{Codes and their readback}
+We retain David's plain bracket but allow an abstraction mark to be
+discharged only as a whole. This follows the parallel \(\beta\eta\)
+proof pattern familiar from binder calculi~\cite{takahashi}. The
+objects and the proof of the diamond here are entirely combinatory.
 
-The readbacks are precisely the three constants.
-For example, \(\br{z}(x\,z\,(y\,z))=\Scomb\,x\,y\).
-The next two eta shortcuts give \(\Scomb\,x\) and then \(\Scomb\).
-The code for \(\K\) is \(\Scomb\,(\K\,\K)\,\I\), which reduces to
-\(\K\) by shrink. The direction of this step will matter.
+\begin{definition}\label{def:code}
+A \emph{code} \(p\) with \emph{readback} \(u\) is a pair \(p\triangleright u\)
+generated by
+\[
+ \frac{}{x\triangleright x}\qquad
+ \frac{p\triangleright u\quad q\triangleright v}
+      {p\,q\triangleright u\,v}\qquad
+ \frac{p\triangleright u}{\B{x}p\triangleright\br{x}u}.
+\]
+There is no rule for a bare \(\K\) or \(\Scomb\).
+Define \(M\) to preserve variables and application and, for distinct
+variables \(x,y,z\), put
+\begin{equation}\label{eq:marks}
+\begin{aligned}
+ \markterm{\I}&=\B{x}x,\\
+ \markterm{\K}&=\B{x}(\B{y}x),\\
+ \markterm{\Scomb}&=\B{x}(\B{y}(\B{z}(x\,z\,(y\,z)))).
+\end{aligned}
+\end{equation}
+\end{definition}
 
-\topic{Why the readback is unique}
-An abstraction has shape \(\I\), \(\K\,a\), or \(\Scomb\,p\,q\)
-with \(p,q\) themselves abstraction shapes.
-A code can never be \(\K,\Scomb\) or \(\Scomb\,p\), by induction
-on its construction. Thus applying two codes cannot produce an abstraction
-shape. This separates the last two rules for pairs.
+Then \(\markterm{t}\triangleright t\) for every \(t\). For example,
+\(\br{z}(x\,z\,(y\,z))=\Scomb\,x\,y\) and the next two
+\(\eta\)-clauses give \(\Scomb\,x\) and \(\Scomb\).
+The code \(\markterm{\K}=\Scomb\,(\K\,\K)\,\I\) shrinks to \(\K\).
+The direction of this reduction matters for the transfer below.
 
-To compare two abstractions, evaluate their common shape at \(u\).
-The evaluator sends \(\I\) to \(u\), \(\K\,a\) to \(a\), and
-\(\Scomb\,p\,q\) to the application of the two recursive evaluations.
-Induction on the body gives
-\panel{\operatorname{eval}(\B{x}a,u)=a[x:=u].}
+\begin{lemma}\label{lem:readback}
+A code has a unique readback.
+\end{lemma}
+\begin{proof}
+An abstraction shape is \(\I\), \(\K\,a\), or \(\Scomb\,p\,q\) with
+both \(p,q\) abstraction shapes. Every plain bracket has such a shape.
+A code cannot be \(\K,\Scomb\) or \(\Scomb\,p\), by induction.
+Thus the application of two codes cannot be an abstraction shape.
+This separates the application and abstraction rules.
 
-In particular, evaluating at \(x\) recovers \(a\). Equal abstractions
-can therefore be opened on the same fresh variable. Substitution in
-the pair relation transports their readbacks too. Induction on the first
-derivation, opening both abstractions at the same name, now gives equality
-of the two readbacks. The \source{Strong/David/Substitution.lean}{substitution lemmas}
-justify this change of name before substitution.
+Evaluate a shape at \(u\) by sending \(\I\) to \(u\), \(\K\,a\) to
+\(a\), and \(\Scomb\,p\,q\) to the application of the two recursive
+evaluations. Induction on the body gives
+\[
+ \operatorname{eval}(\B{x}a,u)=a[x:=u].
+\]
+In particular evaluation at \(x\) recovers \(a\).
+Two presentations of the same abstraction can therefore be opened at
+the same variable. Indeed, if \(z\fresh\B{x}a\), then
+\(\B{z}(a[x:=z])=\B{x}a\). The corresponding equation holds for
+the standard bracket. Both follow by induction on \(a\).
+The pair rules preserve variables and simultaneous substitution of
+related terms, choosing a fresh variable in the abstraction case.
+Consequently, on opening the second presentation at the variable of
+the first, its body and readback are transported together. Induction
+on the first pair derivation identifies the two body readbacks and
+then the two abstractions.
+\end{proof}
 
-\leaf{Strong/David/Diamond.lean}
-\heading{6. A diamond for parallel developments}
-Write \(a\dev b\) for a development on codes. Variables stay fixed.
-Develop both children of an application or a body inside \(\B{x}\).
-There are also two ways to finish a marked redex.
-\panel{\begin{aligned}
-(\B{x}a)\,b &\dev a'[x:=b'] &&\text{if }a\dev a'\text{ and } b\dev b',\\
-\B{x}(f\,x) &\dev f' &&\text{if }x\fresh f\text{ and } f\dev f'.
-\end{aligned}}
+\subsection{Development and projection}
+\begin{definition}\label{def:dev}
+A parallel development \(\dev\) fixes variables and acts on both
+children of an application or under a plain bracket. In addition,
+\[
+ \frac{a\dev a'\quad b\dev b'}{(\B{x}a)\,b\dev a'[x:=b']}
+ \qquad
+ \frac{f\dev f'\quad x\fresh f}{\B{x}(f\,x)\dev f'} .
+\]
+Only these rules generate developments. A fragment of the implementation
+of an abstraction cannot be shrunk in isolation.
+\end{definition}
 
-A development can discharge a whole mark. It cannot shrink a fragment
-of its representation. Every code develops to itself.
-Substitution of related codes on the two sides preserves developments.
-In the abstraction case open both marks with a variable fresh for the
-substituted codes. For application contraction use the evaluation identity.
-For eta, \(\B{z}(f\,z)=\Scomb\,(\K\,f)\,\I\) whenever \(z\fresh f\).
+\begin{lemma}\label{lem:project}
+Every code develops to itself. Substitution of corresponding developments
+preserves \(\dev\). Every development projects to a strong path between
+its readbacks.
+\end{lemma}
+\begin{proof}
+Reflexivity is induction on the code. For substitution, induct on the
+development. In the abstraction case open both marks at a common
+variable fresh for the substituted codes. For a contracting application
+use the evaluation identity in \cref{lem:readback}. For the
+\(\eta\) case, \(\B{z}(f\,z)=\Scomb\,(\K\,f)\,\I\) whenever \(z\fresh f\).
+These inductions also show that a development introduces no new variables.
 
-\source{Strong/David/Development.lean}{Projection} takes each development to
-a directed strong path between readbacks. In a marked application, lift
-the smaller paths, then apply the bracket substitution property from Section 2.
-For eta the source readback already equals the readback of \(f\).
+For projection, structural steps lift the smaller paths. At a contracting
+application first lift the two paths and then use the substitution law
+of \cref{lem:laws}. In the last rule of \cref{def:dev} the
+\(\eta\)-clause already identifies the source readback with that of
+\(f\). Uniqueness makes the projections compatible along a path.
+\end{proof}
 
-\topic{The two overlaps}
-\claim{Diamond}If \(a\dev b\) and \(a\dev c\), there is a \(d\)
-with \(b\dev d\) and \(c\dev d\).
-Give \(\I\) weight two, other atoms weight one, and each application
-one plus the weights of its children. Then \(\B{x}t\) always weighs more
-than \(t\), including when \(t=x\). Induct on the source weight.
-
-Two structural choices use induction on the parts.
+\begin{theorem}[Development diamond]\label{thm:diamond}
+If \(a\dev b\) and \(a\dev c\), some \(d\) satisfies
+\(b\dev d\) and \(c\dev d\).
+\end{theorem}
+\begin{proof}
+Give \(\I\) weight two and all other atoms weight one. An application
+weighs one plus the weights of its children. Then \(\B{x}t\) weighs
+strictly more than \(t\), even for \(t=x\). Induct on source weight.
+Two structural developments use induction on the parts.
 Two application contractions open the same bracket, join the two bodies
-and the two arguments, then use parallel substitution.
-Two eta contractions join their function developments.
-Shape separation leaves two mixed cases up to symmetry.
+and arguments and use parallel substitution. Two \(\eta\) contractions
+join the function developments. By shape separation there are two mixed
+cases up to symmetry.
 
-\textbf{Application against contraction.}
-One branch develops \((\B{x}t)\,b\) structurally.
-The other contracts it. If the structural choice keeps the bracket,
-join bodies and arguments by induction. Contract on the structural side
-and substitute on the other. If the structural choice discharges eta,
-\(t=f\,x\) with \(x\fresh f\). Both outcomes are developments of the
-smaller \(f\,b\). For the contracting branch, substitute the argument
-development into the development of \(f\,x\).
+\emph{Application against contraction.}
+One branch develops \((\B{x}t)\,b\) structurally and the other
+contracts. If the structural choice keeps the bracket, join bodies and
+arguments by induction, contract on the structural side and substitute
+on the other. If it discharges \(\eta\), then \(t=f\,x\) and \(x\fresh f\).
+Both results are developments of the smaller \(f\,b\). On the
+contracting side this follows by substituting the argument development
+into the development of \(f\,x\).
 
-\textbf{Abstraction against eta.}
-One branch retains the bracket in \(\B{x}(f\,x)\) and the other discharges eta.
-If \(f\,x\) develops structurally, join the two developments of \(f\)
-and discharge eta on the first side. Otherwise \(f=\B{y}u\).
-The inside contraction gives \(u'[y:=x]\).
-Closing it gives \(\B{y}u'\) since \(x\) stays fresh for the developed
-\(f\). Now both outcomes develop from the smaller \(f\).
-This proves the diamond. Iterating it past one path and then the other
-gives confluence of \(\dev\).
-\hfill\(\square\)
+\emph{Abstraction against \(\eta\).}
+One branch keeps the bracket in \(\B{x}(f\,x)\), and the other
+discharges \(\eta\). If \(f\,x\) develops structurally, join the two
+developments of \(f\) and discharge \(\eta\) on the first side.
+Otherwise \(f=\B{y}u\). The inside contraction gives \(u'[y:=x]\).
+Closing this gives \(\B{y}u'\), since \(x\) stays fresh for the
+developed \(f\). Both outcomes now develop from the smaller \(f\).
+Both mixed cases decrease the source weight strictly, since \(f\)
+weighs less than \(f\,x\), which in turn weighs less than
+\(\B{x}(f\,x)\).
+\end{proof}
 
-\leaf{Strong/David/Auxiliary.lean}
-\heading{7. Transporting a fork}
-Relate two codes when their development paths meet.
-This relation is symmetric and, by the diamond, transitive.
-It respects application and \(\B{x}\).
-The three marked constants simulate the ordinary contractions
-by one, two and three completed substitutions respectively.
+\subsection{Transport of a fork}
+Write \(p\sim q\) when the codes \(p,q\) have a common descendant
+by finite developments. Iterating \cref{thm:diamond} past one path
+and then past the other proves confluence of \(\dev\). Hence \(\sim\)
+is transitive as well as symmetric. It respects application and \(\B{x}\).
 
-For example, to reduce \(\markterm{\Scomb}\,a\,b\,c\) for codes \(a,b,c\),
-choose \(y\fresh a\) and \(z\fresh a,b\) with \(z\ne y\).
-Open the inner abstractions with these names.
-\panel{\begin{aligned}
+\begin{lemma}\label{lem:transport}
+If \(a\step b\), then \(\markterm{a}\sim\markterm{b}\).
+\end{lemma}
+\begin{proof}
+The three marks in \eqref{eq:marks} perform the ordinary contractions
+by one, two and three completed substitutions, respectively. For codes
+\(a,b,c\) choose \(y\fresh a\) and \(z\fresh a,b\) with \(z\ne y\).
+Opening the inner abstractions gives
+\[
+\begin{aligned}
 \markterm{\Scomb}\,a\,b\,c
-&\dev (\B{y}(\B{z}(a\,z\,(y\,z))))\,b\,c\\
-&\dev (\B{z}(a\,z\,(b\,z)))\,c\\
-&\dev a\,c\,(b\,c).
-\end{aligned}}
+ &\dev (\B{y}(\B{z}(a\,z\,(y\,z))))\,b\,c\\
+ &\dev (\B{z}(a\,z\,(b\,z)))\,c\\
+ &\dev a\,c\,(b\,c).
+\end{aligned}
+\]
+Induction through the four clauses of \eqref{eq:bracket} now gives
+\(\markterm{\br{x}a}\,x\sim\markterm{a}\).
+Close both sides under \(\B{x}\). The \(\eta\) development on the
+left yields \(\markterm{\br{x}a}\sim\B{x}\markterm{a}\).
+This identity handles the abstraction case of induction on a step.
+The other cases use the three computations and application.
+\end{proof}
 
-By induction through the four bracket clauses,
-\(\markterm{\br{x}a}\,x\) meets \(\markterm{a}\).
-Closing both under \(\B{x}\) and using the eta development shows that
-\(\markterm{\br{x}a}\) meets \(\B{x}\markterm{a}\).
-Consequently every original step gives meeting codes, including a step
-under a bracket. The same holds for the ends of any original fork.
-Read back their common code. Uniqueness and projection supply the required
-two paths. This proves \source{Strong/David.lean}{strong confluence by developments}.
+\begin{proof}[Second proof of \cref{thm:main}]
+Apply \cref{lem:transport} along both paths of the fork. Their endpoints
+have codes related by \(\sim\). Read back a common development descendant.
+By \cref{lem:readback,lem:project} this gives a single term reached by
+strong paths from both endpoints.
+\end{proof}
 
-\topic{Which auxiliary paths work?}
-There is a stronger transfer using the very rules of Definition 10.
-Suppose a zigzag of \(A\) steps connects \(a\) and \(b\).
-For some \(d\) all four paths below exist.
-\panel{\begin{aligned}
-\markterm{a}&\auxmany d &\qquad \markterm{b}&\auxmany d\\
-a&\many d & b&\many d .
-\end{aligned}}
+\begin{theorem}[Directed transfer after expansion]\label{thm:transfer}
+If a zigzag of \(A\)-steps connects \(a,b\), then for some \(d\)
+\[
+ \begin{aligned}
+  \markterm{a}&\auxmany d &\qquad \markterm{b}&\auxmany d,\\
+  a&\many d & b&\many d.
+ \end{aligned}
+\]
+\end{theorem}
+\begin{proof}
+By \cref{prop:equations} we have a strong zigzag.
+By \cref{lem:transport} and the diamond there is a common development
+descendant \(c\) of \(\markterm{a},\markterm{b}\). Its unique readback
+\(d\) gives the bottom paths by projection.
 
-Use Theorem 12 to obtain a strong zigzag. Each step gives meeting codes.
-Symmetry and transitivity give a common development descendant \(c\)
-of \(\markterm{a}\) and \(\markterm{b}\). Its unique readback \(d\)
-gives both bottom paths by projection.
-
-For the top paths, every development is a sequence of \(A\) steps.
-The structural cases use application and \(\B{x}\).
-In a contraction first develop both operands and then reduce
-\((\B{x}u)\,v\) to \(u[x:=v]\) by the ordinary contractions.
-In the eta case shrink \(\Scomb\,(\K\,f)\,\I\) and continue.
-Finally every code reduces to its readback even by Definition 43.
+For the top paths, every development is a sequence of \(A\)-steps.
+The structural cases use application and \(\B{x}\). In a contraction
+develop both operands and then reduce \((\B{x}u)\,v\) to \(u[x:=v]\)
+by ordinary steps. At \(\eta\), shrink \(\Scomb\,(\K\,f)\,\I\)
+and continue. Finally every code reduces to its readback even by \(E_D\).
 Induct on the code, reducing inside \(\B{x}\) and shrinking the remaining
-eta patterns. This supplies the last path from \(c\) to \(d\).
+\(\eta\) patterns. This supplies the last path from \(c\) to \(d\).
+\end{proof}
 
-The proof uses the development diamond and Theorem 12 directly.
-It requires neither final confluence theorem.
-Omitting \(M\) in the top row would contradict the fork in Section 4.
+This proof uses the development diamond and the equality of conversions
+directly, without either final confluence theorem. Omitting \(M\) from
+the first row would contradict \cref{prop:negative}.
 
-\leaf{Strong/Choices.lean}
-\heading{8. Comparing the two proofs}
-For any two terms, a cut-free analytic proof of their equality exists
-exactly when their marked codes have a common development descendant.
-Both conditions are equivalent to having a common strong reduct, to
-strong conversion and to conversion in contextual Definition 10.
-\source{Strong/Comparison.lean}{The comparison in Lean} concerns auxiliary
-\emph{equations}. The auxiliary endpoints need not have an auxiliary join.
+\section{Comparison and independent bracket choices}\label{sec:comparison}
 
-The analytic proof is specific to \(\I,\K,\Scomb\).
-It treats the two directions of head replacement together.
-Minari's broader argument uses marked inversion and a separate elimination
-theorem for one-sided proofs. His general primitive families lie beyond
-this formalization. The development proof gives a different marked relation.
-It leaves the original fair-development normalization and beta-only
-Proposition 42 open in this project.
+\begin{theorem}\label{thm:agree}
+For arbitrary \(a,b\), the following conditions are equivalent.
+\begin{enumerate}
+ \item \(J(a,b)\).
+ \item \(\markterm{a}\sim\markterm{b}\).
+ \item \(a,b\) have a common strong reduct.
+ \item \(a\simeq b\).
+ \item \(a,b\) are convertible by \(A\).
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+The first condition implies the third by extraction. Conversely two
+paths to a common term give analytic proofs, which compose by symmetry
+and transitivity. The same reasoning with transport, projection and
+the development diamond proves the equivalence of the second and
+third conditions. Confluence identifies strong joinability with
+conversion by induction along a zigzag. Finish with \cref{prop:equations}.
+The last condition concerns only equations.
+\end{proof}
 
-\topic{Independent choices at a bracket}
-At any application allow the \(\Scomb\) construction even if the input
-is constant in \(x\) or eta applies. Allow the other choices whenever
-their side conditions hold. When lifting a step, the two ends may choose
-independently. Keep the ordinary contractions and both application contexts.
-Call this relation flexible.
+\subsection{Mixed paths}
+\begin{definition}\label{def:flexible}
+In \eqref{eq:bracket} permit the split at \emph{every} application,
+even when the constant or \(\eta\)-clause applies. Keep the side
+conditions of those clauses and allow independent recursive choices.
+In the \emph{flexible} relation \(F\), lift a step using any permitted
+outputs at its two ends, retaining the ordinary contractions and both
+application contexts. Set \(T=F\cup A\).
+\end{definition}
 
+\begin{example}
 For \(x\fresh f\), lift \(\I\,(f\,x)\step f\,x\).
-One choice of source now gives two targets.
-\panel{\Scomb\,(\K\,\I)\,f\step_{\rm flex} f\qquad
-       \Scomb\,(\K\,\I)\,f\step_{\rm flex}\Scomb\,(\K\,f)\,\I\many f .}
+A single source now admits two choices of target.
+\[
+ \Scomb\,(\K\,\I)\,f\step_F f,\qquad
+ \Scomb\,(\K\,\I)\,f\step_F\Scomb\,(\K\,f)\,\I\many f.
+\]
+\end{example}
 
-Every permitted output \(u\) for \(a\) omits \(x\) and satisfies \(u\,x\many a\)
-by induction. Lifting this path yields \(u\many\br{x}a\).
-Thus a single flexible step has a strong join.
-If the inner endpoints reach \(w\), both outer endpoints reach \(\br{x}w\).
-The same argument works for each \(A\) step, using Section 4.
+\begin{theorem}\label{thm:mixed}
+Let \(T=F\cup A\) as in \cref{def:flexible}. Two \(T\)-paths from
+a common source have a join using strong steps alone.
+Consequently, if every strong step has a finite \(R\)-path and every
+\(R\)-step has a finite path in the fixed \(T\) above, then \(R\) is
+confluent. In particular \(F\) and \(T\) are confluent.
+\end{theorem}
+\begin{proof}
+If \(u\) is a permitted output for \(a\) over \(x\), then
+\(x\fresh u\) and \(u\,x\many a\) by induction on the choice. Lifting
+the latter path gives \(u\many\br{x}a\). Thus the ends of a single
+flexible step have a strong join. In the bracket case, if the inner
+endpoints reach \(w\), both outer endpoints reach \(\br{x}w\).
+The same argument works for \(A\), using \eqref{eq:extras}.
+This single-step argument needs no confluence theorem.
 
-The single-step result uses no confluence assumption. The development proof
-makes strong joinability transitive. Thus paths mixing flexible and auxiliary
-steps from a common source have a strong join. Any system implementing every
-strong step by a path and each of whose steps has a mixed path is confluent.
-This covers the flexible and mixed relations.
+By the development proof of \cref{thm:main}, strong joinability is
+transitive. It therefore relates the ends of any \(T\)-fork. Given an
+\(R\)-fork, simulate it by \(T\)-paths. Use the strong join property
+just proved for \(T\), then implement that join by \(R\)-paths. The final assertion follows because the
+standard choices are available in \(F\).
+\end{proof}
 
-For a fixed bracket with merge and shrink, the companion paper gives an exact
-\source{Strong/JoinCriterion.lean}{criterion for joins}. It also proves that
-\source{Strong/ThreeTests.lean}{three successful eta returns} in the entire
-table suffice and \source{Strong/Minimum.lean}{two cannot suffice}.
+A fixed algorithm can exclude the standard choices. The companion
+paper \emph{How much eta is enough?} characterizes confluence in terms
+of joins after application to a fresh variable. For the fixed policies
+there, which include merge and shrink, it also gives a confluent table
+with three successful \(\eta\)-returns and proves two cannot suffice.
+These results leave the separate question about \(\beta_D\) and the
+normalization of fair developments unresolved here.
 
+\appendix
+\section{Two tests of the labelled rules}\label{sec:labels}
+The following qualifications concern Definitions 15, 16 and 18 in
+the manuscript versions of~\cite{david}. The label on \(\I,\K\)
+is a contraction bit \(i\). The label on \(\Scomb\) has an additional
+high bit recording abstraction. A labelled bracket of index \(i\)
+uses \(\I_i\) at its variable, \(\K_i\) on a constant body or
+\(\Scomb_{2+i}\) at a split. A constant application may also split.
+Subterms include the root. A labelled step uses an ordinary contraction
+with low bit one, or a merge
+\[
+ \Scomb_{2+i}\,(\K_i\,a)\,(\K_i\,b)\step\K_i\,(a\,b).
+\]
+Close these steps under application on either side and under labelled
+brackets. The latter rule allows independent representations of the two
+bodies at a common index and variable.
+
+\subsection{Subterms and a change of variable}
+For distinct \(a,b\), the term \(\K_0\,\K_0\) is a bracket of \(\K_0\)
+over \(a\). It is also the right child of
+\(\Scomb_2\,(\K_0\,a)\,(\K_0\,\K_0)\), a bracket of \(a\,\K_0\)
+over \(b\). Yet \(\K_0\,\K_0\) is no subterm of \(a\,\K_0\) and
+\(a\ne b\). This refutes the literal subterm assertion of Lemma 24.
+
+\begin{proposition}
+Suppose \(t,w\) are labelled brackets of \(u,v\) over \(y,x\), with
+indices \(i,j\) respectively. If \(t\) occurs in \(w\), then \(t\)
+occurs in \(v\), or \(i=j\) and \(u[y:=x]\) occurs in \(v\).
+\end{proposition}
+\begin{proof}
+For equal bracket outputs match the outer labels. Matching identities
+recovers the two hole variables. Matching constants recovers the same
+payload, free of the abstracted variable. Matching splits reduces to
+the two children. This proves the renaming assertion for an occurrence
+at the root. Induct on the construction of \(w\) for a proper occurrence.
+A subterm in a constant payload occurs in \(v\), and a split reduces to
+a child. A complete bracket cannot be just the head \(\K,\Scomb\) or a
+partial \(\Scomb\) with one argument.
+\end{proof}
+
+\subsection{Erasure and folds}
+Take distinct \(a,b,x\). Lift \(\I_1\,a\,b\step a\,b\) over \(x\)
+using the index-zero constant representation on one side and a split
+on the other. The labelled step is
+\[
+ \K_0\,(\I_1\,a\,b)\step \Scomb_2\,(\K_0\,a)\,(\K_0\,b).
+\]
+Erasing the labels does not even give a finite \(\beta_D\)-path as
+would be required by Lemma 38. Every \(\beta_D\)-descendant of
+\(\K\,t\) has the form \(\K\,u\). In the bracket case
+\(\B{x}v=\K\,t\) forces \(v=t\) with \(x\fresh t\), and a body step
+preserves this freshness. Every labelled source is a labelling of its
+own erasure, so the example applies to the labelling formulation too.
+
+\begin{proposition}\label{prop:fold}
+Let \(e\) erase labels and let a fold be merge closed under application
+and plain abstraction. For each labelled step \(p\step q\) there are
+\(u,v\) with
+\[
+ e(p)\many_{\mathrm{fold}}u\step_{\beta_D}v
+ \mathrel{\twoheadleftarrow_{\mathrm{fold}}}e(q).
+\]
+\end{proposition}
+\begin{proof}
+Each erased bracket folds to the plain bracket of its erased body.
+For a split, fold the children and merge if both are constant.
+Induct on the labelled step. The basic contractions need no folds.
+Applications transport the paths in context. At a bracket, fold
+each erased bracket to its plain form and lift the two inner fold
+paths and the single inner \(\beta_D\)-step through that bracket.
+Every fold is a \(\beta_D\)-step. This gives a join for a single
+erased step, without a claim about arbitrary labelled paths.
+\end{proof}
+
+\section{Formal verification}\label{sec:lean}
+The declarations below use the namespace \texttt{Strong}.
+Each entry links to the indicated file and declaration.
+The two proofs of \cref{thm:main} share only the definitions and elementary
+lemmas. The main results use propositional extensionality and quotient
+soundness, with no choice principle. The counterexample to auxiliary
+confluence is axiom-free.
+
+\subsection{Location of the proofs}
+The \source{notes/david-peak.md}{manuscript comparison} describes
+the context convention used in \cref{sec:auxiliary,sec:labels}.
+
+{\small
+\begin{longtable}{@{}ll@{}}
+\toprule
+Subject and source file & Lean declaration \\
+\midrule
+\endhead
+\midrule
+\endfoot
+\bottomrule
+\endlastfoot
+\source{Strong/Core.lean}{Syntax and reduction} & \decl{Core}{39}{Step}\\
+\source{Strong/Specification.lean}{Deductive comparison} & \decl{Specification}{28}{exact_relation}\\
+\source{Strong/Examples.lean}{Fork in \eqref{eq:fork}} & \decl{Examples}{12}{worked}\\
+\source{Strong/Basic.lean}{Bracket laws} & \decl{Basic}{76}{br_beta}, \decl{Basic}{96}{Red.ext}\\
+\addlinespace
+\source{Strong/Minari/Base.lean}{Analytic extraction} & \decl{Minari/Base}{114}{J.extract}\\
+\source{Strong/Minari/Inversion.lean}{Head inversion} & \decl{Minari/Inversion}{180}{invert}\\
+\source{Strong/Minari/Factor.lean}{Factorization} & \decl{Minari/Factor}{40}{Head.factor}\\
+\source{Strong/Minari/Elimination.lean}{Replacement} & \decl{Minari/Elimination}{144}{replacement}\\
+\source{Strong/Minari.lean}{First proof} & \decl{Minari}{100}{Minari.confluence}\\
+\addlinespace
+\source{Strong/David/Peak.lean}{Auxiliary fork} & \decl{David/Peak}{94}{not_confluent}\\
+\source{Strong/David/Commutation.lean}{Commutation failure} & \decl{David/Commutation}{94}{not_commute}\\
+\source{Strong/David/Labels.lean}{Labelled examples} & \decl{David/Labels}{52}{not_lemma24}, \decl{David/Labels}{121}{not_lemma38}\\
+\source{Strong/David/Repairs.lean}{Subterms and erasure} & \decl{David/Repairs}{38}{subterm_renamed}, \decl{David/Repairs}{103}{erase_after_folds}\\
+Eta relation of Lemma 43 & \decl{David/Repairs}{133}{eta43_not_confluent}\\
+\addlinespace
+\source{Strong/David/Substitution.lean}{Opening identity} & \decl{David/Substitution}{154}{block_open}\\
+\source{Strong/David/Code.lean}{Readback} & \decl{David/Code}{94}{Code.unique}\\
+\source{Strong/David/Development.lean}{Projection} & \decl{David/Development}{109}{Dev.project}\\
+\source{Strong/David/Diamond.lean}{Development diamond} & \decl{David/Diamond}{124}{diamond}\\
+\source{Strong/David.lean}{Second proof} & \decl{David}{44}{David.confluence}\\
+\source{Strong/David/Auxiliary.lean}{Conversion and transfer} & \decl{David/Auxiliary}{79}{same_equations}, \decl{David/Auxiliary}{130}{repaired_transfer}\\
+\addlinespace
+\source{Strong/Comparison.lean}{Comparison} & \decl{Comparison}{35}{agreement}\\
+\source{Strong/Choices.lean}{Mixed choices} & \decl{Choices}{153}{mixed_join}, \decl{Choices}{157}{sandwich}\\
+\end{longtable}}
+
+The mixed result uses the development proof. The companion's
+\source{Strong/JoinCriterion.lean}{criterion},
+\source{Strong/ThreeTests.lean}{construction} and
+\source{Strong/Minimum.lean}{lower bound} are separate extensions.
+
+The pinned revision checks 31 modules, 120 exact axiom sets and
+the named dependencies of 18 results.
 \input{references.tex}
-\lastleaf
 \end{document}

@@ -1,13 +1,20 @@
-# Paper updates
+# Building the two papers
 
-Both papers are maintained as editable LaTeX. Keep the source, shared style, references, compiled PDFs and the direct links in the main README together on the public default branch. Use this checklist for every revision.
+Use Python 3 and Tectonic 0.17.0. Run the following from the repository root or the extracted `tlca-1-sources` directory.
 
-1. Compare each claim with the checked Lean statements. Credit prior proof authors, distinguish the manuscript versions, and state any unverified parts.
-2. Build both PDFs from clean source. Inspect each page and the bibliography. Run the Lean checks whenever the underlying proof or its verification changes.
-3. Publish only the project’s own work. Check the default branch, then read back each source and PDF on GitHub. Confirm the links and bytes at the published commit before marking the update complete.
+```sh
+python3 scripts/build_papers.py
+python3 scripts/build_papers.py --check
+```
 
-Run `python3 scripts/build_papers.py` from the project root with Python 3 and Tectonic 0.17.0 installed. The build uses one process at a time. The first run may fetch standard TeX packages. Use `python3 scripts/build_papers.py --check` to rebuild and compare with the committed PDFs.
+The first command builds [the main paper](strong-reduction.tex) and [the companion](fresh-variables.tex) in separate clean directories, one at a time. It writes both PDFs and `paper/tlca-1-sources.zip`. The first run may download standard TeX packages. The second command repeats the build and compares the bytes of all three outputs without replacing them.
 
-The two sources use `tlca.sty` and `references.tex` in this directory. The equations and diagrams are typeset directly in LaTeX. No external images or reference manager are needed.
+Both articles use the shared [style](tlca.sty), [reproduction note](references.tex) and [BibTeX database](references.bib). Tectonic runs BibTeX automatically. The equations and inference rules use LaTeX directly. The ZIP includes these sources, this guide and the build script. Lean and the full Git history are unnecessary for typesetting.
 
-Each PDF links to the Lean revision it describes. When the proofs change, check and commit the code first. Set `\proofref` to that full commit and `\shortproofref` to its short form. The main paper uses the values in `tlca.sty`. The companion sets its own pair in `fresh-variables.tex`.
+## Updating the papers
+
+Keep the editable LaTeX authoritative. For every revision, preserve the public PDF paths `paper/strong-reduction.pdf` and `paper/fresh-variables.pdf`. Update the PDF, source ZIP and repository links together.
+
+1. Compare each claim with the checked statements, credit the original authors and identify any open steps. When a proof changes, check and commit the code first. In each affected manuscript set `\proofref` to the full verified commit and `\shortproofref` to its short form. Recheck each declaration link. The full repository includes the Lean sources and `scripts/check.py`.
+2. Follow the publication rules in the repository’s `AGENTS.md`. Build cleanly, inspect every page and the bibliography, and obtain a separate reading of the revised mathematics. Test a build from the extracted ZIP.
+3. Publish only the project's own work on the authorized default branch. Read back each file from GitHub, then confirm the public links and bytes at the published commit.
