@@ -6,7 +6,7 @@
 \leaf{Strong/David/Peak.lean}
 \titleline{How much eta is enough?}{%
 \textbf{One fresh name per term suffices.} In a variant of Ren\'e David's auxiliary reduction,
-a bracket need only return \(f\) on input \(f\,x\) for one fresh variable \(x\) chosen for \(f\).
+a permitted bracket need only return \(f\) on input \(f\,x\) for one fresh variable \(x\) chosen for \(f\).
 Even two terms that join can have no successful name in common. The system is confluent
 and can reproduce every original strong step by a directed path.}
 
@@ -109,12 +109,14 @@ A bracket policy \(A\) chooses one output for each variable \(x\) and term \(t\)
 It can use any applicable \(\K,\I\) or eta clause from Section 1.
 At any application it may instead use \(\Scomb\) with two recursively permitted
 outputs, even when an optimization would apply.
-These choices need not agree across different inputs.
+These choices need not agree across inputs. We call \(A\) \emph{allowed}
+when every output is permitted by these clauses. In Lean this means
+\(\mathrm{Allowed}(A) \iff \forall x,t,\ \mathrm{Choice}(x,t,\A{x}t)\).
 
 Use \(\A{x}\) on both ends of every lifted step. Keep both application contexts,
 the ordinary contractions, merge and shrink. Call this system \(R(A)\).
 
-\claim{Theorem 2}Every such policy gives exactly the strong equations.
+\claim{Theorem 2}For every allowed policy \(A\), \(R(A)\) gives exactly the strong equations.
 No eta assumption is needed for this claim.
 
 \textbf{Proof.} Every permitted output \(u\) for \(t\) over \(x\) omits \(x\)
@@ -135,7 +137,7 @@ This proves the claim by induction and extends David's Theorem 12.
 \hfill\(\square\)
 
 \topic{One eta test per bracket invocation}
-Suppose \(\A{x}(f\,x)=f\) whenever \(x\fresh f\).
+Suppose \(A\) is allowed and \(\A{x}(f\,x)=f\) whenever \(x\fresh f\).
 If \(f\,x\) and \(g\,x\) meet at \(d\), lift both paths with \(\A{x}\).
 For \(x\fresh f,g\) they start at \(f,g\) and end at \(\A{x}d\).
 Theorems 1 and 2 give confluence. One concrete policy is
@@ -159,10 +161,11 @@ Changing the bracket in rule 4 repairs the fork and preserves the equations.
 
 \leaf{Strong/OneName.lean}
 \heading{4. One chosen name per term}
-\claim{Theorem 3}It suffices that for each \(f\) there is some \(z\fresh f\)
+\claim{Theorem 3}Let \(A\) be allowed as in Section 3.
+Suppose each \(f\) has some \(z\fresh f\)
 with \(\A{z}(f\,z)=f\). Every strong step can then be carried out by
-a finite \(R(A)\) path. Confluence follows using the verified development
-proof for strong reduction.
+a finite \(R(A)\) path. Confluence of \(R(A)\) follows using Theorem 2
+and the independent strong confluence proof \texttt{David.confluence}.
 
 \textbf{Proof.} Prove the simulation after any substitution \(\sigma\)
 by induction on the strong step. Ordinary steps and application are immediate.
@@ -192,7 +195,7 @@ join and simulate both paths. The simulation itself uses neither confluence proo
 Use eta only for the index just above the largest variable in \(f\),
 or zero if \(f\) is closed. Use \(B\) elsewhere.
 Take \(y,w\) of indices 0 and 1, and \(F=\Scomb\,(\K\,\I)\,(\K\,y\,w)\).
-The successful indices for \(F\) and \(y\) are 2 and 1 respectively.
+The chosen successful indices for \(F\) and \(y\) are 2 and 1 respectively.
 With \(z\) of index 2, lift the first line to get the first path in the second.
 \panel{\begin{aligned}
 F\,z&\step\K\,\I\,z\,(\K\,y\,w\,z)\step\I\,(\K\,y\,w\,z)\step\K\,y\,w\,z\step y\,z\\

@@ -81,7 +81,9 @@ A head step \(a\headstep u\) contracts the head of the whole term if it is
 For example, \(\Scomb\,a\,b\,c\,d\headstep a\,c\,(b\,c)\,d\).
 The head and its arity determine at most one such step.
 
-Write \(J(a,b)\) if the following rules give a proof, without transitivity.
+Write \(J(a,b)\) for a proof without transitivity. This abbreviates Lean's
+\(\mathrm{Analytic}(a,b) = \exists n,\, J_n(a,b)\).
+The index \(n\) counts head introductions and uses of \ext.
 \panel{\begin{gathered}
 J(t,t)\qquad
 \frac{J(a,a')\quad J(b,b')}{J(a\,b,a'\,b')}\qquad
@@ -90,7 +92,8 @@ J(t,t)\qquad
 \qquad\quad \frac{J(a,v)\quad b\headstep v}{J(a,b)} .
 \end{gathered}}
 
-General reflexivity is derived from atomic reflexivity by application.
+Minari derives general reflexivity from atomic reflexivity by application.
+Lean's indexed calculus admits \(J_0(t,t)\) directly for every term.
 At reflexivity take the term itself as a common reduct.
 Combine two joins by application. At a head introduction prepend the head step.
 At \ext\ use the third bracket fact.
@@ -98,7 +101,7 @@ This gives \source{Strong/Minari/Base.lean}{Minari's extraction lemma}.
 We still have to prove that two such equalities compose.
 
 \topic{Inverting a head step}
-Count head introductions and \ext\ rules. Application adds counts.
+Application adds the counts of its premises.
 Ordinary simultaneous substitution preserves the count. Substituting
 \(J\)-related terms on the two sides also gives a proof, possibly larger.
 Both inductions choose a new fresh variable at \ext.
@@ -421,7 +424,7 @@ using only strong steps. Any system that implements every strong step by a
 path and whose steps are simulated by such mixed paths is therefore confluent.
 This includes the flexible and mixed relations.
 For a fixed algorithm, the
-\source{CRITERION.md}{fresh-variable criterion} gives a more precise test.
+\source{Strong/JoinCriterion.lean}{fresh-variable criterion} gives a more precise test.
 
 \input{references.tex}
 \lastleaf

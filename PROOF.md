@@ -51,7 +51,7 @@ This route specializes [Pierluigi Minari's 2009 argument](https://doi.org/10.100
 
 A *head step* contracts I, K or S at the left edge, possibly before any number of extra arguments. For example S a b c d goes to a c (b c) d. There is at most one head step out of a term. The arity of its first symbol fixes where to contract.
 
-Write J(a,b) for a proof using the following rules. It has no transitivity rule.
+Write J(a,b) for a proof using the following rules. In Lean this abbreviates `Analytic a b`, which means `∃ n, J n a b`. The index counts head introductions and uses of Ext. There is no transitivity rule.
 
 - An atom equals itself. Repeated application gives t = t for every term. Lean uses this derived rule directly.
 - From J(a,a′) and J(b,b′), derive J(a b,a′ b′).

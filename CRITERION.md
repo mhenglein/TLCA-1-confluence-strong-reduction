@@ -50,15 +50,15 @@ The identity substitution now gives a join for every strong equation. Hence ≃ 
 
 ## 3. Repairing only the outer bracket
 
-A bracket policy A chooses one output for each variable x and term t. It can use any applicable K, I or eta clause from Section 1. At any application it may instead use S with two recursively permitted outputs, even when an optimization would apply. These choices need not be consistent across different inputs. Use A on both ends of every lifted step. Keep both application contexts, the ordinary contractions, merge and shrink. Call this system R(A).
+A bracket policy A chooses one output for each variable x and term t. It can use any applicable K, I or eta clause from Section 1. At any application it may instead use S with two recursively permitted outputs, even when an optimization would apply. These choices need not be consistent across different inputs. A policy is allowed when every output satisfies these clauses. In Lean, this means `Allowed A`, or `∀ x t, Choice x t (A x t)`. Use A on both ends of every lifted step. Keep both application contexts, the ordinary contractions, merge and shrink. Call this system R(A).
 
-**Theorem 2.** Every such policy gives exactly the strong equations. No eta assumption is needed for this claim.
+**Theorem 2.** Every allowed policy gives exactly the strong equations. No eta assumption is needed for this claim.
 
 Indeed, every permitted output u of abstracting t over x omits x and satisfies u x ↠ t using ordinary steps. Both facts follow by induction on the choice. In the original strong system, lifting the path under [x] gives a path from u to [x]t. In R(A) there is also a path from u to [x]t. First optimize the children of each S node. Apply merge if both are constant, or shrink if eta applies. Otherwise the S result already agrees.
 
 Consequently one can transfer a lifted step in either direction as a zigzag. Change the brackets at both ends using these paths, and lift the inner zigzag with the destination bracket. Merge and shrink themselves hold strongly by applying to a fresh variable, contracting and abstracting again. This proves the claim by induction and extends David’s Theorem 12.
 
-**Corollary.** Suppose A returns f on input f x whenever x # f. If f x and g x meet at d, lift both paths with A. They start at f and g and end at A x d. Theorem 1 gives confluence.
+**Corollary.** Suppose an allowed A returns f on input f x whenever x # f. If f x and g x meet at d, lift both paths with A. They start at f and g and end at A x d. Theorem 1 gives confluence.
 
 The following concrete choice needs only one eta test per invocation.
 
@@ -75,7 +75,7 @@ The [Lean proof](Strong/BracketPolicy.lean) identifies R(B) with David’s conte
 
 ## 4. One chosen name per term
 
-**Theorem 3.** It suffices that for every f there is some z with z # f and A z (f z) = f. Every strong step can then be carried out by a finite R(A) path. Confluence of R(A) then follows from the already verified development proof of strong confluence.
+**Theorem 3.** Let A be allowed as in Section 3. Suppose that for every f there is some z with z # f and A z (f z) = f. Every strong step can then be carried out by a finite R(A) path. Confluence of R(A) then follows from the already verified development proof of strong confluence.
 
 **Proof.** Prove the simulation after any simultaneous substitution σ by induction on the strong step. Ordinary steps and application are immediate. For the lifted case, let the inner step be u → v. Write F = σ([x]u) and G = σ([x]v). Pick a successful name z for F alone. This name is also fresh for G. Strong steps introduce no new variables, and substitution preserves inclusion of variable sets.
 
@@ -87,7 +87,7 @@ Apply F to z, then use the induction hypothesis under τ. This gives F z ↠ τu
 
 The target never has to accept the name z. Now the ends of any R(A) fork satisfy ≃. Use the [repaired development proof](Strong/David.lean) to find a strong join and simulate both paths. The simulation itself uses neither confluence proof.
 
-**Example.** Choose the index just above the largest variable in f, or zero if f is closed. Use eta only for that index, and B elsewhere. Take y and w of indices 0 and 1 and put F = S (K I) (K y w). The successful indices for F and y are respectively 2 and 1. Let z have index 2. Apply the ordinary rules and lift the entire path with z.
+**Example.** Choose the index just above the largest variable in f, or zero if f is closed. Use eta only for that index, and B elsewhere. Take y and w of indices 0 and 1 and put F = S (K I) (K y w). The chosen successful indices for F and y are respectively 2 and 1. Let z have index 2. Apply the ordinary rules and lift the entire path with z.
 
     F z → K I z (K y w z) → I (K y w z) → K y w z → y z
     F ↠ S (K y) I → y
