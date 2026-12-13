@@ -1,0 +1,56 @@
+'Strong.Step' does not depend on any axioms
+'Strong.br' does not depend on any axioms
+'Strong.Confluent' does not depend on any axioms
+'Strong.David.Aux' does not depend on any axioms
+'Strong.David.Labels.not_lemma24' does not depend on any axioms
+'Strong.David.Labels.not_lemma38' depends on axioms: [propext, Quot.sound]
+'Strong.David.Labels.no_erased_path' depends on axioms: [propext, Quot.sound]
+'Strong.David.Peak.not_commute' depends on axioms: [propext, Quot.sound]
+'Strong.David.Peak.not_confluent' does not depend on any axioms
+'Strong.David.Peak.strong_join' depends on axioms: [propext, Quot.sound]
+'Strong.David.same_equations' depends on axioms: [propext, Quot.sound]
+'Strong.David.Code.unique' depends on axioms: [propext, Quot.sound]
+'Strong.David.Dev.map' depends on axioms: [propext, Quot.sound]
+'Strong.David.Dev.project' depends on axioms: [propext, Quot.sound]
+'Strong.David.diamond' depends on axioms: [propext, Quot.sound]
+'Strong.David.devConfluent' depends on axioms: [propext, Quot.sound]
+'Strong.David.confluence' depends on axioms: [propext, Quot.sound]
+'Strong.Minari.Head.factor' does not depend on any axioms
+'Strong.Minari.J.parSubst' depends on axioms: [propext, Quot.sound]
+'Strong.Minari.J.extract' depends on axioms: [propext, Quot.sound]
+'Strong.Minari.invert' depends on axioms: [propext, Quot.sound]
+'Strong.Minari.replacement' depends on axioms: [propext, Quot.sound]
+'Strong.Minari.cut' depends on axioms: [propext, Quot.sound]
+'Strong.Minari.eliminate' depends on axioms: [propext, Quot.sound]
+'Strong.Minari.confluence' depends on axioms: [propext, Quot.sound]
+'Strong.Minari.iff_conversion' depends on axioms: [propext, Quot.sound]
+'Strong.agreement' depends on axioms: [propext, Quot.sound]
+'Strong.Choice.optimize' depends on axioms: [propext, Quot.sound]
+'Strong.common_reduct' does not depend on any axioms
+'Strong.auxiliary_strong_join' depends on axioms: [propext, Quot.sound]
+'Strong.flexible_confluence' depends on axioms: [propext, Quot.sound]
+'Strong.mixed_join' depends on axioms: [propext, Quot.sound]
+'Strong.mixed_confluence' depends on axioms: [propext, Quot.sound]
+'Strong.sandwich' depends on axioms: [propext, Quot.sound]
+'Strong.Examples.worked' does not depend on any axioms
+'Strong.Examples.choices' depends on axioms: [propext, Quot.sound]
+'Strong.Minari.J.toFull' does not depend on any axioms
+'Strong.Minari.WithCut.extract' depends on axioms: [propext, Quot.sound]
+'Strong.Minari.step_analytic' depends on axioms: [propext, Quot.sound]
+'Strong.David.mark_step' depends on axioms: [propext, Quot.sound]
+'Strong.David.Aux.sound' depends on axioms: [propext, Quot.sound]
+'Strong.Flexible.sound' depends on axioms: [propext, Quot.sound]
+'Strong.David.Peak.beta_path' does not depend on any axioms
+'Strong.David.Peak.eta_path' does not depend on any axioms
+'Strong.Textbook.exact_relation' does not depend on any axioms
+'Strong.Textbook.byMinari' depends on axioms: [propext, Quot.sound]
+'Strong.Textbook.byDevelopments' depends on axioms: [propext, Quot.sound]
+'Strong.David.Labels.subterm_renamed' depends on axioms: [propext, Quot.sound]
+'Strong.David.Labels.Bracket.collapse' depends on axioms: [propext, Quot.sound]
+'Strong.David.Labels.erase_after_folds' depends on axioms: [propext, Quot.sound]
+'Strong.David.Labels.erase_join' depends on axioms: [propext, Quot.sound]
+'Strong.David.Peak.eta43_not_confluent' does not depend on any axioms
+'Strong.David.Code.shrink' depends on axioms: [propext, Quot.sound]
+'Strong.David.Dev.aux' depends on axioms: [propext, Quot.sound]
+'Strong.David.repaired_transfer' depends on axioms: [propext, Quot.sound]
+'Strong.David.confluence_via_auxiliary' depends on axioms: [propext, Quot.sound]

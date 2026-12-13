@@ -1,0 +1,6 @@
+name = "strong"
+version = "0.1.0"
+defaultTargets = ["Strong"]
+
+[[lean_lib]]
+name = "Strong"
