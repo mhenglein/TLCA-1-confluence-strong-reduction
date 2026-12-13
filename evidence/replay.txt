@@ -1,12 +1,12 @@
-Verified 31 modules. The two routes share only Strong.Core and Strong.Basic.
-Source digest a09f493311a6abb9089e10fbba4d5ac730ebc5a40adf6ca4280abce8499005d3
+Verified 34 modules. The two routes share only Strong.Core and Strong.Basic.
+Source digest ed74c34d1fa2d0aea544d315a8b0753552297baf7e80f461a1b28db53afdf7af
 $ lake env lean --version
 Lean (version 4.33.1, arm64-apple-darwin24.6.0, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
 $ lake build Strong
-Build completed successfully (33 jobs).
+Build completed successfully (36 jobs).
 $ lake env lean Check.lean
-Checked the statements and 120 exact axiom sets.
+Checked the statements and 158 exact axiom sets.
 $ lake env lean scripts/Dependencies.lean
-Checked the named proof dependencies of 18 results.
+Checked the named proof dependencies of 25 results.
 $ lake env leanchecker --fresh Strong
 Fresh kernel replay passed.

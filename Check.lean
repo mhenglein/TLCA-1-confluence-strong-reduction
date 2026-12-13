@@ -111,6 +111,42 @@ example : ∃ B D, Allowed B ∧ Allowed D ∧ (∀ x f, B x (f ◇ var x) = D x
     Confluent (WithBracket B) ∧ ¬ Confluent (WithBracket D) := tests_do_not_determine_confluence
 end
 
+-- Quantifiers for the symmetric policy, the two bounds and their new sufficient condition.
+section
+open Strong.JoinCriterion
+variable {A : Nat → Term → Term}
+
+example : Allowed A → (∀ x t, Star (WithBracket A) (David.block x t) (A x t)) →
+    Star (WithBracket A) S David.sMark → ∀ {a b}, Step a b → Star (WithBracket A) a b :=
+  FromPlain.simulate
+example : Allowed A → FromPlain A → Star (WithBracket A) S David.sMark →
+    Confluent (WithBracket A) := FromPlain.confluence
+example : Confluent (WithBracket three) := three_via_opening
+example : ∀ x t, Choice x t (uniform x t) := uniform_ok
+example : WithBracket uniform S David.sMark := uniform_grow
+example : ∀ {a b}, Step a b → Star (WithBracket uniform) a b := uniform_simulates
+example : Confluent (WithBracket uniform) := uniform_confluence
+example : ¬ (∀ f, ∃ x, occ x f = false ∧ uniform x (f ◇ var x) = f) := uniform_not_one
+example : ¬ (∀ n, ∃ z, n ≤ z ∧ ∀ t, uniform z t = David.block z t) := uniform_no_plain
+example : ∀ {f x}, (occ x f = false ∧ uniform x (f ◇ var x) = f) ↔ occ x f = false ∧
+    (f = S ∨ (∃ a, f = S ◇ var a) ∨ ∃ a b, a ≠ b ∧ f = S ◇ var a ◇ var b) := uniform_exact
+example : ∀ {r : Nat → Nat}, (∀ ⦃i j⦄, r i = r j → i = j) → ∀ x t,
+    uniform (r x) (David.inst (fun i => var (r i)) t) =
+      David.inst (fun i => var (r i)) (uniform x t) := uniform_relabel
+example : ∀ {f x}, Hit uniform f x ↔
+    ∃ r : Nat → Nat, ∃ g y, ((∀ ⦃i j⦄, r i = r j → i = j) ∧ ∀ n, ∃ m, r m = n) ∧
+      Hit three g y ∧ f = relabel r g ∧ x = r y := uniform_orbits
+example : Symmetric A → ∀ {f x y}, Hit A f x → occ y f = false → Hit A f y := all_fresh
+example : Allowed A → Confluent (WithBracket A) → Symmetric A →
+    ∃ f, ∀ n, ∃ x, n < x ∧ Hit A f x := infinitely_many_names
+example : Allowed A → Confluent (WithBracket A) →
+    ∃ f g h x y z, Hit A f x ∧ Hit A g y ∧ Hit A h z ∧
+      David.mass f < David.mass g ∧ David.mass g < David.mass h := minimum_mass
+example : Allowed A → Confluent (WithBracket A) → ∀ u v,
+    ∃ f x, (occ x f = false ∧ A x (f ◇ var x) = f) ∧ (∀ r, f ≠ relabel r u ∧ f ≠ relabel r v) :=
+  minimum_orbits
+end
+
 -- The verifier compares every line with the exact expected set.
 #print axioms Strong.Step
 #print axioms Strong.br
@@ -232,3 +268,41 @@ end
 #print axioms Strong.JoinCriterion.stalled_paths
 #print axioms Strong.JoinCriterion.stalled_not_confluent
 #print axioms Strong.JoinCriterion.tests_do_not_determine_confluence
+#print axioms Strong.JoinCriterion.Lifting
+#print axioms Strong.JoinCriterion.Lifting.simulate
+#print axioms Strong.JoinCriterion.Reach.lifting
+#print axioms Strong.JoinCriterion.FromPlain
+#print axioms Strong.JoinCriterion.FromPlain.bare
+#print axioms Strong.JoinCriterion.FromPlain.partialS
+#print axioms Strong.JoinCriterion.FromPlain.split
+#print axioms Strong.JoinCriterion.FromPlain.lifting
+#print axioms Strong.JoinCriterion.FromPlain.simulate
+#print axioms Strong.JoinCriterion.FromPlain.confluence
+#print axioms Strong.JoinCriterion.prefixS
+#print axioms Strong.JoinCriterion.uniform
+#print axioms Strong.JoinCriterion.uniform_ok
+#print axioms Strong.JoinCriterion.uniform_from_plain
+#print axioms Strong.JoinCriterion.uniform_grow
+#print axioms Strong.JoinCriterion.uniform_simulates
+#print axioms Strong.JoinCriterion.uniform_confluence
+#print axioms Strong.JoinCriterion.uniform_no_plain
+#print axioms Strong.JoinCriterion.uniform_exact
+#print axioms Strong.JoinCriterion.uniform_not_one
+#print axioms Strong.JoinCriterion.Renames
+#print axioms Strong.JoinCriterion.relabel
+#print axioms Strong.JoinCriterion.occ_relabel
+#print axioms Strong.JoinCriterion.block_relabel
+#print axioms Strong.JoinCriterion.prefix_relabel
+#print axioms Strong.JoinCriterion.uniform_relabel
+#print axioms Strong.JoinCriterion.Permutes
+#print axioms Strong.JoinCriterion.Symmetric
+#print axioms Strong.JoinCriterion.uniform_symmetric
+#print axioms Strong.JoinCriterion.all_fresh
+#print axioms Strong.JoinCriterion.uniform_orbits
+#print axioms Strong.JoinCriterion.mass_relabel
+#print axioms Strong.JoinCriterion.infinitely_many_names
+#print axioms Strong.JoinCriterion.chain_or_mass
+#print axioms Strong.JoinCriterion.minimum_mass
+#print axioms Strong.JoinCriterion.minimum_orbits
+#print axioms Strong.JoinCriterion.three_from_plain
+#print axioms Strong.JoinCriterion.three_via_opening

@@ -118,3 +118,41 @@
 'Strong.JoinCriterion.stalled_paths' depends on axioms: [propext, Quot.sound]
 'Strong.JoinCriterion.stalled_not_confluent' depends on axioms: [propext, Quot.sound]
 'Strong.JoinCriterion.tests_do_not_determine_confluence' depends on axioms: [propext, Quot.sound]
+'Strong.JoinCriterion.Lifting' does not depend on any axioms
+'Strong.JoinCriterion.Lifting.simulate' depends on axioms: [propext, Quot.sound]
+'Strong.JoinCriterion.Reach.lifting' depends on axioms: [propext, Quot.sound]
+'Strong.JoinCriterion.FromPlain' does not depend on any axioms
+'Strong.JoinCriterion.FromPlain.bare' depends on axioms: [propext, Quot.sound]
+'Strong.JoinCriterion.FromPlain.partialS' depends on axioms: [propext, Quot.sound]
+'Strong.JoinCriterion.FromPlain.split' depends on axioms: [propext, Quot.sound]
+'Strong.JoinCriterion.FromPlain.lifting' depends on axioms: [propext, Quot.sound]
+'Strong.JoinCriterion.FromPlain.simulate' depends on axioms: [propext, Quot.sound]
+'Strong.JoinCriterion.FromPlain.confluence' depends on axioms: [propext, Quot.sound]
+'Strong.JoinCriterion.prefixS' depends on axioms: [propext]
+'Strong.JoinCriterion.uniform' depends on axioms: [propext]
+'Strong.JoinCriterion.uniform_ok' depends on axioms: [propext, Quot.sound]
+'Strong.JoinCriterion.uniform_from_plain' depends on axioms: [propext, Quot.sound]
+'Strong.JoinCriterion.uniform_grow' depends on axioms: [propext]
+'Strong.JoinCriterion.uniform_simulates' depends on axioms: [propext, Quot.sound]
+'Strong.JoinCriterion.uniform_confluence' depends on axioms: [propext, Quot.sound]
+'Strong.JoinCriterion.uniform_no_plain' depends on axioms: [propext, Quot.sound]
+'Strong.JoinCriterion.uniform_exact' depends on axioms: [propext, Quot.sound]
+'Strong.JoinCriterion.uniform_not_one' depends on axioms: [propext, Quot.sound]
+'Strong.JoinCriterion.Renames' does not depend on any axioms
+'Strong.JoinCriterion.relabel' does not depend on any axioms
+'Strong.JoinCriterion.occ_relabel' depends on axioms: [propext, Quot.sound]
+'Strong.JoinCriterion.block_relabel' depends on axioms: [propext, Quot.sound]
+'Strong.JoinCriterion.prefix_relabel' depends on axioms: [propext, Quot.sound]
+'Strong.JoinCriterion.uniform_relabel' depends on axioms: [propext, Quot.sound]
+'Strong.JoinCriterion.Permutes' does not depend on any axioms
+'Strong.JoinCriterion.Symmetric' does not depend on any axioms
+'Strong.JoinCriterion.uniform_symmetric' depends on axioms: [propext, Quot.sound]
+'Strong.JoinCriterion.all_fresh' depends on axioms: [propext, Quot.sound]
+'Strong.JoinCriterion.uniform_orbits' depends on axioms: [propext, Quot.sound]
+'Strong.JoinCriterion.mass_relabel' depends on axioms: [propext]
+'Strong.JoinCriterion.infinitely_many_names' depends on axioms: [propext, Quot.sound]
+'Strong.JoinCriterion.chain_or_mass' depends on axioms: [propext, Quot.sound]
+'Strong.JoinCriterion.minimum_mass' depends on axioms: [propext, Quot.sound]
+'Strong.JoinCriterion.minimum_orbits' depends on axioms: [propext, Quot.sound]
+'Strong.JoinCriterion.three_from_plain' does not depend on any axioms
+'Strong.JoinCriterion.three_via_opening' depends on axioms: [propext, Quot.sound]

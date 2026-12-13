@@ -85,3 +85,34 @@ run_cmd do
   checkRoute ``Strong.JoinCriterion.tests_do_not_determine_confluence
     [``Strong.JoinCriterion.same_tests, ``Strong.JoinCriterion.three_confluence,
      ``Strong.JoinCriterion.stalled_not_confluent] [``Strong.JoinCriterion.minimum_three]
+  -- The general opening argument works even with no plain variable names.
+  checkRoute ``Strong.JoinCriterion.FromPlain.simulate
+    [``Strong.JoinCriterion.FromPlain.bare, ``Strong.JoinCriterion.FromPlain.partialS,
+     ``Strong.JoinCriterion.FromPlain.split, ``Strong.JoinCriterion.Lifting.simulate,
+     ``Strong.JoinCriterion.Frame.cancel, ``Strong.David.block_open]
+    (``Strong.JoinCriterion.expansion_simulates :: direct)
+  checkRoute ``Strong.JoinCriterion.uniform_simulates
+    [``Strong.JoinCriterion.FromPlain.simulate, ``Strong.JoinCriterion.uniform_from_plain,
+     ``Strong.JoinCriterion.uniform_grow]
+    (``Strong.JoinCriterion.three_simulates :: ``Strong.JoinCriterion.implement :: direct)
+  checkRoute ``Strong.JoinCriterion.uniform_confluence
+    [``Strong.JoinCriterion.FromPlain.confluence, ``Strong.JoinCriterion.uniform_grow,
+     ``Strong.David.confluence] [``Strong.Minari.cut, ``Strong.Minari.confluence,
+      ``Strong.JoinCriterion.three_confluence, ``Strong.JoinCriterion.one_name_confluence]
+  checkRoute ``Strong.JoinCriterion.uniform_orbits
+    [``Strong.JoinCriterion.three_exact, ``Strong.JoinCriterion.uniform_exact,
+     ``Strong.JoinCriterion.uniform_relabel]
+    (``Strong.JoinCriterion.uniform_confluence :: ``Strong.JoinCriterion.minimum_orbits :: direct)
+  checkRoute ``Strong.JoinCriterion.infinitely_many_names
+    [``Strong.JoinCriterion.all_fresh, ``Strong.JoinCriterion.minimum_three]
+    (``Strong.JoinCriterion.uniform_confluence :: ``Strong.JoinCriterion.uniform_orbits :: direct)
+  checkRoute ``Strong.JoinCriterion.minimum_orbits
+    [``Strong.JoinCriterion.minimum_mass, ``Strong.JoinCriterion.mass_relabel,
+     ``Strong.JoinCriterion.chain_or_test, ``Strong.JoinCriterion.Minimum.obstruction]
+    (``Strong.JoinCriterion.uniform :: ``Strong.JoinCriterion.three ::
+     ``Strong.JoinCriterion.expand_simulation :: direct)
+  checkRoute ``Strong.JoinCriterion.three_via_opening
+    [``Strong.JoinCriterion.three_from_plain, ``Strong.JoinCriterion.FromPlain.confluence,
+     ``Strong.JoinCriterion.three_grow, ``Strong.David.confluence]
+    [``Strong.JoinCriterion.three_plain, ``Strong.JoinCriterion.three_confluence,
+     ``Strong.JoinCriterion.implement, ``Strong.Minari.confluence]

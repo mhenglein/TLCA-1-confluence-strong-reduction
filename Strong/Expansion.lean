@@ -90,34 +90,49 @@ theorem split (x : Nat) (a b : Term) :
 
 end Reach
 
+/-- The induction needs arbitrary paths only at these three prefixes of S.
+The first two clauses for S cancel a last variable. The third handles a split.
+No general cancellation principle for P is required. -/
+structure Lifting (P : Term → Term → Prop) : Prop where
+  refl : ∀ {a}, P a a
+  i : ∀ {a}, P (I ◇ a) a
+  k : ∀ {a b}, P (K ◇ a ◇ b) a
+  s : ∀ {a b c}, P (S ◇ a ◇ b ◇ c) (a ◇ c ◇ (b ◇ c))
+  app : ∀ {a b c d}, P a b → P c d → P (a ◇ c) (b ◇ d)
+  bare : ∀ {x v}, P (S ◇ var x) v → P S (br x v)
+  partialS : ∀ {x a v}, occ x a = false → P (S ◇ a ◇ var x) v → P (S ◇ a) (br x v)
+  split : ∀ (x) {a b v}, P (a ◇ b) v → P (S ◇ br x a ◇ br x b) (br x v)
+
 /-- Retain the shape of a step for the next abstraction. Only the three
 unsaturated S prefixes need a general path without a structural witness. -/
-inductive Frame : Term → Term → Prop where
-  | refl {a} : Frame a a
-  | i {a} : Frame (I ◇ a) a
-  | k {a b} : Frame (K ◇ a ◇ b) a
-  | s {a b c} : Frame (S ◇ a ◇ b ◇ c) (a ◇ c ◇ (b ◇ c))
-  | left {a b c} : Frame a b → (∀ x, occ x a = false → occ x b = false) →
-      Frame (a ◇ c) (b ◇ c)
-  | right {a b c} : Frame b c → Frame (a ◇ b) (a ◇ c)
-  | bare {t} : Reach S t → Frame S t
-  | partialS {a t} : Reach (S ◇ a) t → Frame (S ◇ a) t
-  | split {a b t} : Reach (S ◇ a ◇ b) t → Frame (S ◇ a ◇ b) t
+inductive Frame (P : Term → Term → Prop) : Term → Term → Prop where
+  | refl {a} : Frame P a a
+  | i {a} : Frame P (I ◇ a) a
+  | k {a b} : Frame P (K ◇ a ◇ b) a
+  | s {a b c} : Frame P (S ◇ a ◇ b ◇ c) (a ◇ c ◇ (b ◇ c))
+  | left {a b c} : Frame P a b → (∀ x, occ x a = false → occ x b = false) →
+      Frame P (a ◇ c) (b ◇ c)
+  | right {a b c} : Frame P b c → Frame P (a ◇ b) (a ◇ c)
+  | bare {t} : P S t → Frame P S t
+  | partialS {a t} : P (S ◇ a) t → Frame P (S ◇ a) t
+  | split {a b t} : P (S ◇ a ◇ b) t → Frame P (S ◇ a ◇ b) t
 
 namespace Frame
+variable {P : Term → Term → Prop} (L : Lifting P)
+include L
 
-theorem path {a b} (h : Frame a b) : Reach a b := by
+theorem path {a b} (h : Frame P a b) : P a b := by
   induction h with
-  | refl => exact .refl
-  | i => exact .aux .i
-  | k => exact .aux .k
-  | s => exact .aux .s
-  | left _ _ ih => exact .app ih .refl
-  | right _ ih => exact .app .refl ih
+  | refl => exact L.refl
+  | i => exact L.i
+  | k => exact L.k
+  | s => exact L.s
+  | left _ _ ih => exact L.app ih L.refl
+  | right _ ih => exact L.app L.refl ih
   | bare p | partialS p | split p => exact p
 
-theorem cancel {x f v} (hx : occ x f = false) (h : Frame (f ◇ var x) v) :
-    Frame f (br x v) := by
+theorem cancel {x f v} (hx : occ x f = false) (h : Frame P (f ◇ var x) v) :
+    Frame P f (br x v) := by
   cases h with
   | refl => rw [br_eta hx]; exact .refl
   | i => simp only [br, ↓reduceIte]; exact .refl
@@ -129,13 +144,13 @@ theorem cancel {x f v} (hx : occ x f = false) (h : Frame (f ◇ var x) v) :
   | left p fresh => rw [br_eta (fresh x hx)]; exact p
   | right p => cases p; rw [br_eta hx]; exact .refl
   | partialS p =>
-    exact .bare (.trans (Reach.bare x) (.trans (.lift x p) (Reach.clean x v)))
+    exact .bare (L.bare p)
   | split p =>
     simp only [occ, Bool.false_or] at hx
-    exact .partialS (.trans (Reach.partialS hx) (.trans (.lift x p) (Reach.clean x v)))
+    exact .partialS (L.partialS hx p)
 
-theorem abstract_step {a b} (x : Nat) (h : Frame a b)
-    (fresh : occ x a = false → occ x b = false) : Frame (br x a) (br x b) := by
+theorem abstract_step {a b} (x : Nat) (h : Frame P a b)
+    (fresh : occ x a = false → occ x b = false) : Frame P (br x a) (br x b) := by
   by_cases e : occ x a = false
   · rw [br_fresh e, br_fresh (fresh e)]
     exact .right h
@@ -144,11 +159,11 @@ theorem abstract_step {a b} (x : Nat) (h : Frame a b)
   | app p q =>
     rw [br, if_neg (by simpa only [occ, Bool.or_eq_false_iff] using e)]
     split
-    · next g => rw [g.2] at h; exact cancel g.1 h
-    · exact .split (.trans (Reach.split x p q) (.trans (.lift x h.path) (Reach.clean x b)))
+    · next g => rw [g.2] at h; exact cancel L g.1 h
+    · exact .split (L.split x (h.path L))
   | _ => exact (e rfl).elim
 
-theorem from_step {a b} (h : Step a b) : Frame a b := by
+theorem from_step {a b} (h : Step a b) : Frame P a b := by
   have noNew {u v} (g : Step u v) (x : Nat) (e : occ x u = false) : occ x v = false := by
     cases hv : occ x v with
     | false => rfl
@@ -159,11 +174,26 @@ theorem from_step {a b} (h : Step a b) : Frame a b := by
   | s => exact .s
   | left h ih => exact .left ih (noNew h)
   | right _ ih => exact .right ih
-  | abs x h ih => exact abstract_step x ih (noNew h x)
+  | abs x h ih => exact abstract_step L x ih (noNew h x)
 
 end Frame
 
+theorem Lifting.simulate {P : Term → Term → Prop} (L : Lifting P) {a b} (h : Step a b) :
+    P a b := (Frame.from_step L h).path L
+
+theorem Reach.lifting : Lifting Reach where
+  refl := .refl
+  i := .aux .i
+  k := .aux .k
+  s := .aux .s
+  app := .app
+  bare := fun {x v} p => .trans (Reach.bare x) (.trans (.lift x p) (Reach.clean x v))
+  partialS := fun {x _a v} hx p =>
+    .trans (Reach.partialS hx) (.trans (.lift x p) (Reach.clean x v))
+  split := fun x {a b v} p =>
+    .trans (Reach.split x a b) (.trans (.lift x p) (Reach.clean x v))
+
 theorem expand_simulation {a b} (h : Step a b) : Reach a b :=
-  (Frame.from_step h).path
+  Reach.lifting.simulate h
 
 end Strong.JoinCriterion

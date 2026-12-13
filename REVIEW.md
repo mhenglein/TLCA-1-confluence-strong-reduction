@@ -36,7 +36,18 @@ Review also clarified that `WithBracket David.block` recovers exactly the contex
 - The independent lower-bound review checked the argument in [Minimum.lean](Strong/Minimum.lean) against the allowed choices. A two-argument S obstruction can be exposed by a split even without a root success. The proof instead uses S (K (K v)) with only one argument on S. It permits arbitrary choices below each split. The conclusion requires three distinct terms and names. It does not prescribe the three specific pairs of the upper construction.
 - [The control policy](Strong/SameTests.lean) has exactly the same outputs on all f x inputs. It changes one output elsewhere. Its paths are exactly David’s contextual plain paths, so it fails confluence. The negative proof uses the original counterexample and neither strong confluence theorem.
 
-The first 83 axiom reports match the prior revision byte for byte. The public checks expand the lower-bound statement and spell out its quantifiers. The dependency check separates the lower proof from the upper construction, the two original confluence theorems and the fresh-argument criterion.
+The first 83 axiom reports match the one-name revision byte for byte. The public checks expand the lower-bound statement and spell out its quantifiers. The dependency check separates the lower proof from the upper construction, the two original confluence theorems and the fresh-argument criterion.
+
+## Review of variable symmetry
+
+Two internal reviewers separately checked the sufficient condition and the pattern bound.
+
+- [The shared induction](Strong/Expansion.lean) preserves the form of a strong step. In the three cases for S it can work with either the expanded plain system or the actual paths of a chosen policy. [The second argument](Strong/Opening.lean) requires an allowed policy, a path from S to its mark, and a path from every plain output to the chosen one. These assumptions are directed. Neither a reverse path nor a general rule cancelling fresh arguments is assumed.
+- [The uniform policy](Strong/Pattern.lean) has no globally plain index. It commutes with every injective renaming. Each exceptional output is one shrink from its plain result. The same proof works for the previous literal table. The simulations use neither confluence theorem. Both conclusions on confluence use the development proof for the original relation.
+- [The orbit proof](Strong/Orbits.lean) treats two successful pairs as one pattern exactly when a bijection of variable names carries one to the other. The three representatives have weights 1, 3 and 5. The theorem `minimum_mass` proves that any allowed confluent policy has three successful terms with strictly increasing weights. Arbitrary variable relabelling preserves weight. Therefore two representatives cannot cover every success, even without assuming symmetry. The proof forces no particular choice of three shapes.
+- Permutation invariance implies that a term with one successful name accepts every fresh name. Since confluence requires successes, at least one fixed term accepts arbitrarily large indices. The example still rejects every name for K. The literal three-entry policy is outside this symmetric class.
+
+The first 120 axiom reports match [the earlier three-input result](https://github.com/mhenglein/TLCA-1-confluence-strong-reduction/commit/bbf23b95c9528a78f71274e98a5877d74798ab88) byte for byte. An initial case split in the new pattern bound introduced classical choice. The final proof decides equality of natural weights explicitly.
 
 ## Lean proof index
 
@@ -67,18 +78,23 @@ The first 83 axiom reports match the prior revision byte for byte. The public ch
 | A confluent policy with just three successful pairs | [three_exact and three_confluence](Strong/ThreeTests.lean) |
 | Lower bound for every allowed confluent policy | [minimum_three and bounded_chain](Strong/Minimum.lean) |
 | Identical answers on every f x with different confluence | [tests_do_not_determine_confluence](Strong/SameTests.lean) |
+| Simulation when plain outputs reach chosen outputs | [FromPlain.simulate and FromPlain.confluence](Strong/Opening.lean) |
+| A symmetric example with no globally plain index | [uniform_exact, uniform_relabel and uniform_confluence](Strong/Pattern.lean) |
+| A common proof for the literal table | [three_via_opening](Strong/Pattern.lean) |
+| Every fresh name or none, and infinitely many literal successes | [all_fresh and infinitely_many_names](Strong/Orbits.lean) |
+| Exact patterns up to permutation, with a lower bound by weight | [uniform_orbits, minimum_mass and minimum_orbits](Strong/Orbits.lean) |
 
 ## Reproducibility
 
-Both papers link to the [verified Lean revision](https://github.com/mhenglein/TLCA-1-confluence-strong-reduction/tree/692a63b37a581ee507c771eb95e8ef7628b61ad8). The two LaTeX sources now carry the complete arguments and examples. The former Markdown paper URLs point readers to the PDFs and sources. [The publication history](https://github.com/mhenglein/TLCA-1-confluence-strong-reduction/commits/main/paper/) records each revision on main.
+The main paper links to its [verified Lean revision](https://github.com/mhenglein/TLCA-1-confluence-strong-reduction/tree/692a63b37a581ee507c771eb95e8ef7628b61ad8). The two LaTeX sources now carry the complete arguments and examples. The former Markdown paper URLs point readers to the PDFs and sources. [The publication history](https://github.com/mhenglein/TLCA-1-confluence-strong-reduction/commits/main/paper/) records each revision on main.
 
-[The clean run](evidence/replay.txt) checks 31 library modules and [120 exact axiom sets](evidence/axioms.txt). The source digest covers the Lean library, Check.lean, the dependency check, the Lake project and manifest, and the toolchain pin. The build uses no third-party dependency and no existing project object files. Both routes import only Strong.Core and Strong.Basic in common. The root module imports every proof module, including the negative tests and the textbook comparison.
+[The clean run](evidence/replay.txt) checks 34 library modules and [158 exact axiom sets](evidence/axioms.txt). The source digest covers the Lean library, Check.lean, the dependency check, the Lake project and manifest, and the toolchain pin. The build uses no third-party dependency and no existing project object files. Both routes import only Strong.Core and Strong.Basic in common. The root module imports every proof module, including the negative tests and the textbook comparison.
 
 The two confluence proofs depend on `propext` and `Quot.sound`. They use no choice axiom. The early proof used a generic equality simplifier that pulled in a classical order instance. Specializing the computation on natural numbers removed that dependency. The counterexamples to Theorem 13, Lemma 24 and confluence in Lemma 44 are axiom-free. [Check.lean](Check.lean) restates the main signatures, and [the verifier](scripts/check.py) rejects a changed axiom list, an omitted module or a change in the staged inputs during replay.
 
-[An additional check](scripts/Dependencies.lean) reads the elaborated proof terms. It follows references to project declarations and tests named dependencies for eighteen results. For example, the auxiliary transfer uses the development diamond and Theorem 12. It does not use either final confluence theorem. The criterion and outermost repair use Minari’s elimination and neither final confluence theorem. The simulation uses the canonical substitution lemma, with neither confluence theorem nor transitivity elimination. The last confluence result for designated names uses `David.confluence`. The check runs separately from the proof library.
+[An additional check](scripts/Dependencies.lean) reads the elaborated proof terms. It follows references to project declarations and tests named dependencies for 25 results. For example, the auxiliary transfer uses the development diamond and Theorem 12. It does not use either final confluence theorem. The criterion and outermost repair use Minari’s elimination and neither final confluence theorem. The simulation uses the canonical substitution lemma, with neither confluence theorem nor transitivity elimination. The last confluence result for designated names uses `David.confluence`. The check runs separately from the proof library.
 
-The first 56 axiom results agree with the original checkpoint. The next 27 cover the criterion and one-name proof. The final 37 cover the expansion, optimality and separation results. All are axiom-free or use only `propext` or `propext` together with `Quot.sound`. The explicit failed fresh test is axiom-free.
+The first 56 axiom results agree with the original checkpoint. The next 27 cover the criterion and one-name proof. The next 37 cover expansion, optimality and separation. The last 38 check the shared proof and the symmetry results. All are axiom-free or use only `propext` or `propext` together with `Quot.sound`. The explicit failed fresh test is axiom-free.
 
 The fresh replay uses Lean's own `leanchecker --fresh Strong`. It starts with an empty environment and replays the imported constants. It does not provide an independent kernel implementation or verify that the informal source was transcribed correctly. Source comparison and mathematical review address that separate question.
 
