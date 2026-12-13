@@ -10,13 +10,18 @@
 
 ## How much eta is enough?
 
-[**Read the companion paper (PDF)**](paper/fresh-variables.pdf) · [Editable LaTeX](paper/fresh-variables.tex) · [Construction](Strong/ThreeTests.lean) · [Lower bound](Strong/Minimum.lean)
+[**Read the companion paper (PDF)**](paper/fresh-variables.pdf) · [Editable LaTeX](paper/fresh-variables.tex) · [Shared proof](Strong/Opening.lean)
 
-**Three successes in the whole bracket table suffice. Two cannot work.** This bound applies to [allowed fixed brackets](Strong/BracketPolicy.lean) with merge, shrink and both application contexts. A success means that abstracting a fresh variable `x` from `f x` returns exactly `f`. One success per term is unnecessary.
+**One successful fresh name per term is unnecessary, even with symmetry.** For a fixed [allowed bracket](Strong/BracketPolicy.lean) with merge, shrink and both application contexts, count a success when abstracting a fresh variable `x` from `f x` returns exactly `f`.
 
-Fix variables `a, b, c` at indices 0, 1, 2. Drop the last variable from `S a`, `S a b` and `S a b c` when abstracting that variable. Use the plain bracket elsewhere. Lifting one contraction through those three calls expands `S`. This [simulates every strong step](Strong/Expansion.lean) and also gives a cycle.
+| Rule for variable names | Exact minimum | Lean evidence |
+|---|---|---|
+| Can single out particular names | Three successful inputs in total | [Construction](Strong/ThreeTests.lean) and [lower bound](Strong/Minimum.lean) |
+| Must respect permutations | Infinitely many inputs, exactly three patterns up to renaming | [Symmetric construction](Strong/Pattern.lean) and [pattern bound](Strong/Orbits.lean) |
 
-The minimum requires three distinct terms and names. The example treats names literally. Two policies can [agree on all inputs of the form f x](Strong/SameTests.lean) yet differ on confluence. The [exact criterion](Strong/JoinCriterion.lean) concerns which terms can meet.
+Take distinct variables `a, b, c`. Drop the last variable from `S a`, `S a b` and `S a b c` when abstracting it. Use the plain bracket elsewhere. The first rule fixes indices 0, 1, 2. The second allows every choice of distinct names. Neither ever succeeds for `K`.
+
+Lifting one contraction through those three calls expands `S`. This lets both systems simulate all strong steps. The first admits a cycle. Two allowed policies can [agree on every input of the form f x](Strong/SameTests.lean) yet differ on confluence. The [exact criterion](Strong/JoinCriterion.lean) concerns which terms can meet.
 
 ## Check the result
 
@@ -29,6 +34,6 @@ python3 scripts/check.py
 python3 scripts/build_papers.py --check
 ```
 
-The [clean replay](evidence/replay.txt) checks 31 modules, [120 exact axiom sets](evidence/axioms.txt) and [18 proof dependencies](scripts/Dependencies.lean). Both confluence results use only propositional extensionality and quotient soundness. See the [review record](REVIEW.md).
+The [clean replay](evidence/replay.txt) checks 34 modules, [158 exact axiom sets](evidence/axioms.txt) and [dependencies of 25 results](scripts/Dependencies.lean). Both confluence results use only propositional extensionality and quotient soundness. See the [review record](REVIEW.md).
 
 To rebuild both PDFs, run `python3 scripts/build_papers.py`. See the [paper instructions](paper/README.md), [shared style](paper/tlca.sty) and [references](paper/references.tex).

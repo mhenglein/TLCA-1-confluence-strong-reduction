@@ -1,17 +1,20 @@
 \documentclass[11pt,a4paper]{article}
 \usepackage{tlca}
+\renewcommand{\proofref}{a0cb041dd4a69ad0f1029382244cf9f03bf2e342}
+\renewcommand{\shortproofref}{a0cb041}
 \newcommand{\MS}{M(\Scomb)}
 \newcommand{\C}[1]{C_{#1}}
 \hypersetup{pdftitle={How much eta is enough?},
-  pdfsubject={A sharp three-input bound for confluence of bracket policies in SKI}}
+  pdfsubject={Optimal eta tests for strong SKI reduction with and without variable symmetry}}
 \begin{document}
 \leaf{Strong/David/Peak.lean}
 \titleline{How much eta is enough?}{%
 \textbf{Three successful inputs suffice in the entire bracket table.}
 Count a success when abstracting a fresh argument from \(f\,x\) returns \(f\) exactly.
 In the family studied here, confluence requires at least three successes, with
-different terms and different names. A single change elsewhere in the table
-can destroy confluence while preserving every answer on \(f\,x\).}
+different terms and different names. For policies that respect permutations
+of variables, infinitely many inputs must succeed. Counting them up to
+renaming gives an exact minimum of three patterns.}
 
 \heading{1. A fork that exposes the problem}
 Terms are variables numbered from zero, \(\I,\K,\Scomb\) and applications.
@@ -424,6 +427,115 @@ This gives the \source{Strong/ThreeTests.lean}{checked path}
 \(\Scomb\,(\K\,\I)\many\I\) in \(R(C)\). Its left child \(\Scomb\) can expand.
 The exact criterion in Section 2 concerns joins. The table of root
 successes alone cannot decide confluence.
+
+\topic{If variable names should not matter}
+Call \(A\) symmetric if every permutation \(\pi\) of the variables satisfies
+\panel{\A{\pi(x)}(\pi t)=\pi(\A{x}t).}
+Suppose \(x\) succeeds for \(f\). For any \(y\fresh f\), swap \(x,y\).
+This permutation fixes \(f\) and carries \(f\,x\) to \(f\,y\).
+Thus \(y\) succeeds too. A symmetric policy accepts either every fresh
+name for a given term or none. By Theorem 5 at least one term must
+succeed if the policy is confluent. Consequently it has infinitely many
+literal successes. Lean \source{Strong/Orbits.lean}{checks both assertions}.
+
+\leaf{Strong/Opening.lean}
+\heading{9. One proof for both policies}
+We can still choose \emph{which terms} to accept. Let the names in the
+table of Section 5 vary over all distinct variables. The resulting
+policy accepts \(\Scomb\) for every name, so it has no index at which
+it always agrees with \(B\). We need a different sufficient condition.
+
+\claim{Theorem 7}Let \(A\) be allowed. Suppose these two conditions
+hold in \(R(A)\).
+\panel{\Scomb\many\MS\qquad\qquad \B{x}t\many\A{x}t\quad\text{for all }x,t.}
+Then every strong step has a directed \(R(A)\) path and \(R(A)\) is confluent.
+
+The second condition lets us start with a plain bracket and continue
+under the chosen one. If \(u\many v\) in \(R(A)\), then
+\panel{\B{x}u\many\A{x}u\many\A{x}v\many\br{x}v.}
+The last path optimizes the chosen output as in Theorem 2.
+We need no closure of \(R(A)\) under the plain bracket.
+
+\topic{Three ways to start the lifted path}
+For \(x\fresh p,q\) we claim
+\panel{\begin{aligned}
+\Scomb&\many \A{x}(\Scomb\,x),\\
+\Scomb\,p&\many\A{x}(\Scomb\,p\,x),\\
+\Scomb\,p\,q&\many\A{x}(p\,x\,(q\,x)).
+\end{aligned}}
+
+For the last line, apply \(\MS\) to both arguments using ordinary
+steps as in Section 6. This gives \(\B{x}(p\,x\,(q\,x))\).
+Use the second hypothesis to change the bracket.
+
+For one argument take a fresh \(z\ne x\). Applying \(\MS\) once gives
+\(\B{x}(\B{z}(p\,z\,(x\,z)))\). Change the outer bracket to \(\A{x}\).
+Inside it, two shrinks reduce \(\B{z}(p\,z\,(x\,z))\) to \(\Scomb\,p\,x\).
+This gives the middle path.
+
+With no arguments, write \(\MS=\B{x}(\B{y}(\B{z}(x\,z\,(y\,z))))\)
+for distinct \(x,y,z\). The equality follows by
+\source{Strong/David/Substitution.lean}{opening the closed mark at a fresh name}.
+Change the outer two brackets to \(\A{x}\) and \(\A{y}\), in that order.
+Shrink the inner body to \(\Scomb\,x\,y\) as above. Optimize
+\(\A{y}(\Scomb\,x\,y)\) to \(\Scomb\,x\) inside \(\A{x}\).
+
+\topic{Finishing the proof}
+Use the \source{Strong/Expansion.lean}{induction of Section 6} on strong
+steps with these three paths. In the split case reapply the two standard
+brackets to recover the body. In the eta case use the first or second
+path when needed. Lift the remaining path under \(\A{x}\) and optimize
+its target. This proves simulation. As before, Theorem 2 and the
+development proof now give confluence.
+\hfill\(\square\)
+
+For \(C\) from Section 5 the second hypothesis takes zero steps or one
+shrink. This gives a second proof for \(C\) and will also cover the
+symmetric policy.
+
+\leaf{Strong/Orbits.lean}
+\heading{10. Three patterns up to renaming}
+Two successes have the same pattern if a permutation of variable names
+takes one pair \((f,x)\) to the other. This equivalence class is also
+called an orbit.
+
+\claim{Theorem 8}Every allowed confluent policy has at least three
+success patterns. There exists a symmetric confluent policy with exactly
+three patterns and no successful name for \(\K\).
+
+\topic{A policy that treats names alike}
+Use the \source{Strong/Pattern.lean}{policy \(U\)} below for any distinct variables
+\(a,b,c\), with the plain algorithm on all other inputs.
+\panel{U_a(\Scomb\,a)=\Scomb\qquad
+       U_b(\Scomb\,a\,b)=\Scomb\,a\qquad
+       U_c(\Scomb\,a\,b\,c)=\Scomb\,a\,b.}
+
+Even an injective renaming preserves the shapes, equality tests and
+freshness, and commutes with \(B\) by induction. Hence it commutes
+with \(U\). Each listed pair comes from a literal pair of Section 5
+by a permutation. To build it, set the images of \(0,1,2\) in turn by
+swapping the current image with the desired one. Distinctness preserves
+the earlier assignments. No plain output on a fresh application is a success.
+
+Theorem 7 applies. One shrink takes the plain output to the chosen
+output at each exception. The contraction on \(0,1,2\) gives \(\Scomb\step\MS\).
+At the contracted end, the last argument is an application.
+No plain bracket returns a variable. Its output is \(\I\), \(\K\,t\)
+or \(\Scomb\,p\,q\) with both children themselves bracket outputs.
+None matches an exceptional input. Hence all three calls there are plain.
+
+\topic{Why two patterns cannot suffice}
+Give \(\I\) weight two, all other atoms weight one, and an application
+one plus the weights of its children. Renaming preserves this weight.
+A chain from Section 7 gives successful terms of weights \(1,3,5\).
+Without a chain, take \(v\) there to contain the variables \(0\) through \(n\)
+in order. Its weight exceeds \(n\), as does the weight of each of the
+three candidate terms. Thus successful terms have unbounded weight.
+Either case yields three different weights, hence three distinct patterns.
+
+The three patterns of \(U\) have weights \(1,3,5\). Their number is
+optimal. The lower bound does not prescribe their shapes.
+\hfill\(\square\)
 
 \input{references.tex}
 \lastleaf
