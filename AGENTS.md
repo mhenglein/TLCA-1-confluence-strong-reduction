@@ -18,3 +18,13 @@ These instructions apply to both current papers, all future updates, companions 
 4. Follow [the build instructions](paper/README.md). Build from clean source, render and visually inspect every page, and check equations, line breaks, page transitions, references, citations, links and fonts. Resolve missing glyphs, overflow and significant warnings. Verify both PDFs and the standalone source ZIP reproduce from the staged inputs. Keep the downloadable archive synchronized with the sources and build script.
 5. When authorized to publish, integrate only reviewed work into the public default branch. Verify the exact commit, README links, public PDFs, sources and ZIP by reading them back. Leave third-party texts, temporary output and private data out of Git. Record results, limitations and evidence here in the repository and in the coordinating thread only. Do not send cross-thread reports. Give these constraints to any reviewers.
 6. Publication to another service, contacting researchers, a journal submission, a preprint upload or a change in authorship needs separate authorization.
+
+## Branch hygiene
+
+After integration into `main`, verify that the worker branch's HEAD is merged
+(or its commits are fully incorporated), then delete the remote branch
+immediately (`git push origin --delete <branch>`, or let GitHub delete it on PR
+merge). When a stacked chain of branches is integrated or superseded by a newer
+tip, retire the intermediate branches too so remote branch counts stay small.
+Never delete a branch with unmerged commits or an active, unreleased owner
+claim unless its contents have been explicitly archived or superseded.
