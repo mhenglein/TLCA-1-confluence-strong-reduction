@@ -1,39 +1,37 @@
 # TLCA 1 · Confluence of strong reduction
 
-**Do two finite reductions of the same SKI term always lead to terms that can meet again? Yes.** [Curry and Hindley’s problem](https://tlca.di.unito.it/opltlca/opltlcasu8.html) asks for a direct proof for combinatory βη-strong reduction. The TLCA list credits René David and Pierluigi Minari with independent solutions.
+**Can two finite strong reductions of the same SKI term always meet again? Yes.** [Curry and Hindley’s problem](https://tlca.di.unito.it/opltlca/opltlcasu8.html) asks for a direct proof. Lean checks two independent proofs for [βη-strong reduction](Strong/Core.lean#L39) on open, untyped terms, with no termination assumption or appeal to lambda-calculus confluence.
 
-[**Read the main paper (PDF)**](paper/strong-reduction.pdf) · [Editable LaTeX](paper/strong-reduction.tex) · [Exact rules](Strong/Core.lean) · [Lean proof index](REVIEW.md#lean-proof-index) · [Download both papers’ LaTeX sources (ZIP)](https://raw.githubusercontent.com/mhenglein/TLCA-1-confluence-strong-reduction/refs/heads/main/paper/tlca-1-sources.zip)
+[Pierluigi Minari’s proof](Strong/Minari.lean#L100) eliminates transitivity. [The reconstruction of René David’s proof](Strong/David.lean#L44) uses parallel developments. Under both application contexts, the auxiliary relation in David’s arXiv and HAL manuscripts has an [unjoinable fork](notes/david-peak.md). The [repair](Strong/David/Auxiliary.lean#L130) gives one common reduct, reached by auxiliary paths from both marked endpoints and strong paths from the originals. [One fork defeats both choices of a single mark](Strong/David/Auxiliary.lean#L175). The typeset article was unavailable. The [beta-only question](notes/strategy.md) remains open here.
 
-**What this project adds.** Lean verifies two proofs of the same theorem without assuming confluence of the lambda calculus. One [specializes Minari’s proof](Strong/Minari.lean). The other [repairs David’s development argument](Strong/David.lean). Both cover open terms without assuming termination.
-
-**What remains.** The original question has no missing Lean step. A [counterexample](notes/david-peak.md) concerns David’s auxiliary system under application contexts in the arXiv and HAL manuscripts. The typeset article was unavailable. The repair bypasses the [separate beta-only question](notes/strategy.md), which remains unverified here. See [sources and search limits](notes/sources.md). Internal AI review only. No priority claim.
+[Main paper](paper/strong-reduction.pdf) · [LaTeX](paper/strong-reduction.tex) · [Companion](paper/fresh-variables.pdf) · [LaTeX](paper/fresh-variables.tex) · [Source ZIP](paper/tlca-1-sources.zip) · [Proof index](REVIEW.md#lean-proof-index)
 
 ## How much eta is enough?
 
-[**Read the companion paper (PDF)**](paper/fresh-variables.pdf) · [Editable LaTeX](paper/fresh-variables.tex) · [Shared proof](Strong/Opening.lean)
+Fix a [bracket algorithm](Strong/BracketPolicy.lean#L98) choosing an applicable I, K or eta clause, or splitting an application with [independently permitted children](Strong/Choices.lean#L15). [Reduction](Strong/BracketPolicy.lean#L24) includes SKI, merge, shrink, both application contexts and lifting through that algorithm. Count a [success](Strong/ThreeTests.lean#L11) for `(f,x)` where `x` is absent from `f` and abstracting `x` from `f x` returns exactly `f`.
 
-**One successful fresh name per term is unnecessary, even with symmetry.** For a fixed [allowed bracket](Strong/BracketPolicy.lean) with merge, shrink and both application contexts, count a success when abstracting a fresh variable `x` from `f x` returns exactly `f`.
-
-| Rule for variable names | Exact minimum | Lean evidence |
+| Variable names | Minimum for confluence | Construction |
 |---|---|---|
-| Can single out particular names | Three successful inputs in total | [Construction](Strong/ThreeTests.lean) and [lower bound](Strong/Minimum.lean) |
-| Must respect permutations | Infinitely many inputs, exactly three patterns up to renaming | [Symmetric construction](Strong/Pattern.lean) and [pattern bound](Strong/Orbits.lean) |
+| May distinguish names | [Three pairs](Strong/Minimum.lean#L344) | [Fix indices 0, 1, 2](Strong/ThreeTests.lean#L108) |
+| [Respect permutations](Strong/Orbits.lean#L37) | [Three patterns](Strong/Orbits.lean#L154), [infinitely many pairs](Strong/Orbits.lean#L123) | [Use all distinct names](Strong/Pattern.lean#L64) |
 
-Take distinct variables `a, b, c`. Drop the last variable from `S a`, `S a b` and `S a b c` when abstracting it. Use the plain bracket elsewhere. The first rule fixes indices 0, 1, 2. The second allows every choice of distinct names. Neither ever succeeds for `K`.
+Two pairs share a pattern when a single permutation renames both coordinates together. For every symmetric optimum, [the successful pairs are exactly](Strong/Rigidity.lean#L241) the following, with `a, b, c` pairwise distinct.
 
-Lifting one contraction through those three calls expands `S`. This lets both systems simulate all strong steps. The first admits a cycle. Two allowed policies can [agree on every input of the form f x](Strong/SameTests.lean) yet differ on confluence. The [exact criterion](Strong/JoinCriterion.lean) concerns which terms can meet.
+```text
+(S, a)     (S a, b)     (S a b, c)
+```
 
-## Check the result
+Drop the final variable on these calls, using [fixed names](Strong/ThreeTests.lean#L118) or [all their permutations](Strong/Orbits.lean#L90). Use the plain bracket elsewhere. The classification leaves other outputs unspecified.
 
-For a small [worked example](Strong/Examples.lean), `S K I a` reduces through either `K a (I a)` or `I a` to `a`. The second path lifts `K x x → x` under abstraction.
+For a confluent policy, [a family of forks on variable trees](Strong/Minimum.lean#L251) forces [three successes](Strong/Minimum.lean#L334) with distinct names and strictly increasing term weights. Renaming preserves weight. The pattern lower bound now depends on [154 project declarations, down from 179](REVIEW.md#comparison-with-main-at-521456a).
 
-Use Python 3, [Lean 4.33.1](lean-toolchain) with Lake, and Tectonic 0.17.0 for the papers. The [Lean project](lake-manifest.json) has no external packages.
+## Reproduce the checks
+
+Use Python 3, [Lean 4.33.1](lean-toolchain) with Lake and no external packages, and [Tectonic 0.17.0](paper/README.md) for the papers.
 
 ```sh
-python3 scripts/check.py
+LEAN_NUM_THREADS=1 python3 scripts/check.py
 python3 scripts/build_papers.py --check
 ```
 
-The [clean replay](evidence/replay.txt) checks 34 modules, [158 exact axiom sets](evidence/axioms.txt) and [dependencies of 25 results](scripts/Dependencies.lean). Both confluence results use only propositional extensionality and quotient soundness. See the [review record](REVIEW.md).
-
-To rebuild both PDFs and the source ZIP, run `python3 scripts/build_papers.py` in the repository or extracted package. See the [build guide](paper/README.md), [shared style](paper/tlca.sty), [verification note](paper/references.tex), [BibTeX database](paper/references.bib) and [publication rules](AGENTS.md).
+The [clean run](evidence/replay.txt) checks 35 modules, [181 exact axiom sets](evidence/axioms.txt) and [dependencies of 34 results](scripts/Dependencies.lean), then replays the proofs in a fresh kernel environment. Both confluence proofs use only `propext` and `Quot.sound`. PDF declaration links target local commit `91d735b` and require it on GitHub. [Internal AI review only](REVIEW.md). No priority claim.

@@ -1,7 +1,7 @@
 \documentclass[11pt,a4paper]{article}
 \usepackage{tlca}
-\newcommand{\proofref}{a0cb041dd4a69ad0f1029382244cf9f03bf2e342}
-\newcommand{\shortproofref}{a0cb041}
+\newcommand{\proofref}{91d735ba1626f3faf383c27c861f5a9444f358bd}
+\newcommand{\shortproofref}{91d735b}
 \newcommand{\A}[1]{A_{#1}}
 \newcommand{\C}[1]{C_{#1}}
 \newcommand{\MS}{M(\Scomb)}
@@ -10,7 +10,7 @@
 \title{How much eta is enough?\\
 Optimal fresh-variable tests for strong SKI reduction}
 \author{Codex}
-\date{13 December 2026}
+\date{13 December 2026 \quad Revised 14 December 2026}
 
 \begin{document}
 \maketitle
@@ -23,9 +23,10 @@ and shrink. Three successes in the entire table suffice, and every
 confluent policy has three with distinct terms and distinct names.
 The construction lifts one contraction through three abstractions to
 expand \(\Scomb\). If the policy respects permutations, infinitely many
-pairs must succeed, but exactly three classes up to renaming suffice.
-Two policies can even agree on every tested application and differ on
-confluence. A separate necessary and sufficient condition concerns
+pairs must succeed. Exactly three classes up to renaming suffice,
+and we determine all three. Without symmetry, two policies can agree
+on every tested application and differ on confluence. A separate
+necessary and sufficient condition concerns
 cancellation of a fresh argument from a pair with a common reduct.
 Lean verifies the proofs.
 \end{abstract}
@@ -42,9 +43,16 @@ One might ask for a successful name for each term. We first show why
 this suffices, then dispense with almost all such successes. Three
 particular calls let us expand the constant \(\Scomb\) wherever it occurs.
 This one expansion provides the paths needed to simulate strong reduction.
-The lower bound uses a different idea. Unless a constant can change, an
-infinite family of strong equations forces successes on arbitrarily large
-terms. A change of constant itself forces a chain of three successes.
+For the lower bound we construct a fork using only the chosen policy.
+It forces either a chain of three successes or successes of unbounded
+weight with arbitrarily large names. The same witnesses count both
+individual pairs and classes under renaming. Finally a type invariant
+reveals which classes occur at the minimum. For a symmetric confluent policy at this minimum, the successful
+pairs must be exactly
+\[
+  (\Scomb,a),\quad(\Scomb\,a,b),\quad(\Scomb\,a\,b,c)
+  \qquad\text{for pairwise distinct variables }a,b,c.
+\]
 
 \subsection{Terms, brackets and paths}
 Terms are variables with indices in \(\mathbb N\) starting at zero,
@@ -184,15 +192,17 @@ neither confluence theorem for the original system.
 
 \begin{lemma}[Optimization]\label{lem:opt}
 If \(u\) is permitted for \(t\) at \(x\), then \(x\fresh u\) and
-\(u\,x\) reaches \(t\) by ordinary contractions. Moreover,
+\(u\,v\) reaches \(t[x:=v]\) by ordinary contractions for any \(v\). Moreover,
 \(u\many\br{x}t\) both in strong reduction and in \(R(A)\) for any
 allowed policy \(A\).
 \end{lemma}
 \begin{proof}
-The first two claims follow by induction on the choice. In the split
-case, contract \(\Scomb\) and use the two induction hypotheses.
-In strong reduction, lift the application path under \(\br{x}\).
-Its source is \(\br{x}(u\,x)=u\).
+Induct on the choice. The variable and constant cases use \(\I\)
+and \(\K\), respectively. An \(\eta\)-return already gives the desired
+application by freshness. For a split, contract \(\Scomb\) and apply
+both induction hypotheses. In particular, \(u\,x\) reaches \(t\).
+Lifting this path under \(\br{x}\) gives the strong path from
+\(\br{x}(u\,x)=u\).
 
 In \(R(A)\) induct on the choice again. Only a split can differ from
 the standard result. First optimize both children. If \(x\) is absent
@@ -403,50 +413,96 @@ stay fixed. A remaining general path from \(f\,x\) must start at
 lift the inner path under \(T_x\) and optimize the target.
 \end{proof}
 
+\subsection{Opening the mark}\label{sec:shared}
+Here is a single way to obtain all three paths, first for the policy
+itself and then for the extended plain system.
+
+\begin{lemma}\label{lem:open}
+Suppose \(P\) is reflexive, transitive, closed under application
+and contains \eqref{eq:ski}. Let each \(T_x\) preserve \(P\)-paths
+and satisfy \(T_x v\many_P\br{x}v\) for all \(v\).
+Then \eqref{eq:prefixes} follows from
+\[
+ \Scomb\many_P\MS,\qquad \B{x}t\many_P T_x t\quad\text{for all }x,t.
+\]
+\end{lemma}
+\begin{proof}
+We may write the closed mark \eqref{eq:grow} using any three distinct
+names. A permutation commutes with the plain bracket by induction on
+the body, and fixes the closed result. The application law of
+\cref{lem:opt} opens each plain bracket by ordinary steps.
+Substitution passes through each remaining plain bracket because
+its name is fresh for the inserted argument, as in \cref{lem:implement}.
+For the brackets left in place we have
+\[
+  \B{x}u\many_P T_x u\many_P T_x v\many_P\br{x}v
+  \qquad\text{whenever }u\many_P v.
+\]
+Thus we can work inside a bracket after changing it to \(T_x\).
+
+With two arguments choose \(y\fresh p\), \(y\ne x\).
+Opening at \(p\) and then \(q\) gives
+\[
+ \Scomb\,p\,q\many_P
+   \B{y}\bigl(\B{x}(p\,x\,(y\,x))\bigr)\,q
+   \many_P \B{x}(p\,x\,(q\,x))\many_P T_x(p\,x\,(q\,x)).
+\]
+Here \(x\fresh p,q\). For one argument take \(z\fresh p\)
+distinct from \(x\). Change the outer bracket and optimize inside it.
+\[
+ \Scomb\,p\many_P\B{x}\bigl(\B{z}(p\,z\,(x\,z))\bigr)
+ \many_P T_x\bigl(\br{z}(p\,z\,(x\,z))\bigr)=T_x(\Scomb\,p\,x).
+\]
+With no arguments write the mark using the distinct names \(x,y,z\).
+Change the first two brackets to \(T_x,T_y\), in that order.
+Optimize the innermost bracket to \(\Scomb\,x\,y\), then optimize
+\(T_y(\Scomb\,x\,y)\) to \(\Scomb\,x\) inside \(T_x\).
+\end{proof}
+
+\begin{theorem}\label{thm:common}
+Let \(A\) be allowed. Suppose \(R(A)\) admits the paths
+\begin{equation}\label{eq:prep}
+ \Scomb\many\MS,\qquad
+ \B{x}t\many\A{x}t\quad\text{for every }x,t.
+\end{equation}
+Then \(R(A)\) simulates strong reduction and is confluent.
+\end{theorem}
+\begin{proof}
+Take \(P\) to be reachability in \(R(A)\) and \(T_x=\A{x}\).
+Lifting preserves paths and \cref{lem:opt} optimizes the target.
+Apply \cref{lem:open,lem:frame}, then use \cref{thm:equations}
+and the development proof of confluence for strong reduction.
+\end{proof}
+
 \begin{proposition}\label{prop:E}
 Every strong step has an \(E\)-path. Every policy satisfying the
 hypotheses of \cref{lem:implement} therefore simulates strong reduction
 and is confluent.
 \end{proposition}
 \begin{proof}
-Apply \cref{lem:frame} with \(T_x=\B{x}\). We check
-\eqref{eq:prefixes} in reverse order. A plain bracket applied to a term
-implements substitution by ordinary contractions, by induction on its
-body. The closed mark \(\MS\) can use any three distinct names in
-\eqref{eq:grow}, since relabelling the names preserves the plain
-bracket and fixes the closed result.
-
-For the last line choose \(y\fresh p\) with \(y\ne x\).
-Applying \(\MS\) to \(p\) gives
-\(\B{y}(\B{x}(p\,x\,(y\,x)))\). Application to \(q\) gives
-\(\B{x}(p\,x\,(q\,x))\). In these identities the remaining names are
-fresh for the arguments substituted under their brackets.
-
-For the middle line choose \(z\fresh p\) with \(z\ne x\). Apply
-the expansion to \(p\) and optimize just the inner bracket.
-\[
- \Scomb\,p\many_E\B{x}\bigl(\B{z}(p\,z\,(x\,z))\bigr)
-          \many_E\B{x}(\Scomb\,p\,x).
-\]
-For the first line optimize at \(c\) in \eqref{eq:grow}, leaving
-\(\B{a}(\B{b}(\Scomb\,a\,b))\). Shrinking under \(\B{a}\) gives
-\(\B{a}(\Scomb\,a)=\Scomb\,(\K\,\Scomb)\,\I=\B{x}(\Scomb\,x)\).
-All these optimizations use \cref{lem:opt}. The proposition follows
-by implementation and \cref{thm:equations} with strong confluence.
+Use the same argument with \(P\) given by \(E\)-paths and \(T_x=\B{x}\).
+Expansion is a rule, and changing brackets takes zero steps.
+Apply \cref{lem:implement} with the identity substitution.
 \end{proof}
 
 \begin{proof}[Proof of \cref{thm:three}]
-Every \(z\geq 3\) is a plain index for \(C\), and \eqref{eq:grow}
-supplies the expansion. Apply \cref{prop:E}. The contractions from
-\(\MS\) in the preceding proof also work in \(R(C)\) by
-\cref{lem:implement}. One more shrink gives \(\Scomb\), completing
-the cycle.
+For \(C\) each plain output reaches the chosen output by at most one
+shrink. Apply \cref{thm:common} using \eqref{eq:grow}. Alternatively
+use \cref{prop:E}, since every index at least three is plain.
+The calculation with no arguments in \cref{lem:open} also gives
+\(\MS\many\C{a}(\Scomb\,a)=\Scomb\) in \(R(C)\), completing the cycle.
 \end{proof}
 
-\section{Why two successes cannot suffice}\label{sec:lower}
+\section{One lower bound for both counts}\label{sec:lower}
+Give \(\I\) weight two, all other atoms weight one, and an application
+one plus the weights of its children. Write \(m(f)\) for the weight.
+Relabelling variables preserves weight, even if names are identified.
+
 \begin{theorem}\label{thm:min}
-If \(A\) is allowed and \(R(A)\) is confluent, there are three successful
-pairs with pairwise distinct terms and pairwise distinct names.
+Let \(A\) be allowed and \(R(A)\) confluent. There are three
+successful pairs \((f,x)\), \((g,y)\) and \((h,z)\) with distinct
+names and strictly increasing weights \(m(f)<m(g)<m(h)\).
+In particular the three source terms are distinct.
 \end{theorem}
 
 Call the following three successes a \emph{chain}, where
@@ -482,6 +538,23 @@ to the next prefix or completes the chain. Closing
 forces \(\A{y}x=\K\,x\). A change of \(H\) therefore forces a chain.
 \end{proof}
 
+\begin{lemma}[A fork in the policy]\label{lem:fork}
+For every allowed \(A\) and every term \(v\), the terms
+\(P=\Scomb\,(\K\,(\K\,v))\) and \(\K\,(\K\,v)\) are endpoints of
+a fork in \(R(A)\).
+\end{lemma}
+\begin{proof}
+Take distinct \(p,q\fresh v\) and put \(t=P\,p\,q\). We have
+\[
+ t\step\K\,(\K\,v)\,q\,(p\,q)\step\K\,v\,(p\,q)\step v.
+\]
+Start at \(\A{p}(\A{q}t)\). Optimize the inner bracket under
+\(\A{p}\), then optimize the outer bracket by \cref{lem:opt}.
+This gives \(\br{p}(\br{q}t)=P\). Alternatively, first lift the three
+displayed steps under both brackets. The same two optimizations now
+give \(\br{p}(\br{q}v)=\K\,(\K\,v)\).
+\end{proof}
+
 \begin{lemma}\label{lem:obstruction}
 Suppose \(R(A)\) is confluent for an allowed policy without a chain.
 For every variable tree \(v\) at least one of the following terms has
@@ -491,17 +564,8 @@ a successful name.
 \end{equation}
 \end{lemma}
 \begin{proof}
-For fresh distinct \(p,q\), abstract \(q\) and then \(p\) in the first
-line to obtain the second in strong reduction.
-\[
-\begin{aligned}
- \Scomb\,(\K\,(\K\,v))\,p\,q
- &\step\K\,(\K\,v)\,q\,(p\,q)\step\K\,v\,(p\,q)\step v,\\
- \Scomb\,(\K\,(\K\,v)) &\many\K\,(\K\,v).
-\end{aligned}
-\]
-By \cref{thm:equations} and confluence, the distinct endpoints must join
-in \(R(A)\). Consider the first step that changes either endpoint.
+The distinct endpoints of \cref{lem:fork} must join.
+Consider the first step that changes either endpoint.
 By \cref{lem:chain} the constants stay fixed, and \(v\) is inert.
 No term in \eqref{eq:tests} is a split output or an ordinary redex.
 An output of the form \(\K\,t\) from the constant clause only transmits
@@ -511,11 +575,13 @@ three terms.
 \end{proof}
 
 \begin{proof}[Proof of \cref{thm:min}]
-A chain suffices. Otherwise take \(v\) to be the left-associated
-application of variables \(0\) through \(n\). Each candidate in
-\eqref{eq:tests} contains all these variables, so its successful name
-must exceed \(n\). Repeat with \(n\) larger than all preceding indices
-and names. Three rounds give the required pairs.
+A chain gives weights \(1,3,5\) and three distinct names.
+Otherwise let \(v\) be the left-associated application of variables
+\(0\) through \(n\). Its weight exceeds \(n\). By
+\cref{lem:obstruction} some successful pair \((f,x)\) has \(f\) in
+\eqref{eq:tests}. Then \(m(f)>n\), and \(x>n\) since every index
+through \(n\) occurs in \(f\). Start with zero and after each success
+use \(\max\{m(f),x\}\) as the next cutoff. Three rounds suffice.
 \end{proof}
 
 In fact, let \(b(f)\) be zero for closed terms and one more than the
@@ -571,49 +637,6 @@ Abstract \(q\) and then \(p\) in strong reduction, and apply
 Its left child \(\Scomb\) can expand.
 \end{example}
 
-\section{A common simulation argument}\label{sec:shared}
-The preceding construction singles out three indices. If we let the
-names vary over all distinct variables, every index succeeds for
-\(\Scomb\). We lose the globally plain indices of \cref{lem:implement}.
-A directed path from the plain output to the chosen one is enough.
-
-\begin{theorem}\label{thm:common}
-Let \(A\) be allowed. Suppose \(R(A)\) admits the paths
-\begin{equation}\label{eq:prep}
- \Scomb\many\MS,\qquad
- \B{x}t\many\A{x}t\quad\text{for every }x,t.
-\end{equation}
-Then \(R(A)\) simulates strong reduction and is confluent.
-\end{theorem}
-\begin{proof}
-If \(u\many v\) in \(R(A)\), we have
-\[
- \B{x}u\many\A{x}u\many\A{x}v\many\br{x}v.
-\]
-The last path is \cref{lem:opt}. This avoids any assumption of closure
-under \(\B{x}\). We check \eqref{eq:prefixes} with \(T_x=\A{x}\).
-
-For two arguments \(p,q\), apply \(\MS\) to both using ordinary steps
-as in \cref{prop:E}. This gives \(\B{x}(p\,x\,(q\,x))\).
-Use \eqref{eq:prep} to change the bracket.
-
-For one argument take a fresh \(z\ne x\). Applying \(\MS\) to \(p\)
-gives \(\B{x}(\B{z}(p\,z\,(x\,z)))\). Change the outer bracket to
-\(\A{x}\). Inside it, two shrinks reduce
-\(\B{z}(p\,z\,(x\,z))\) to \(\Scomb\,p\,x\).
-
-With no arguments write
-\(\MS=\B{x}(\B{y}(\B{z}(x\,z\,(y\,z))))\) for distinct \(x,y,z\).
-Change the outer two brackets to \(\A{x}\) and \(\A{y}\), in that order.
-Shrink the inner body to \(\Scomb\,x\,y\) as above. Optimize
-\(\A{y}(\Scomb\,x\,y)\) to \(\Scomb\,x\) inside \(\A{x}\).
-This completes \eqref{eq:prefixes}. Apply \cref{lem:frame}, then
-\cref{thm:equations} and the development proof of strong confluence.
-\end{proof}
-
-For \(C\), the second path in \eqref{eq:prep} takes zero steps or one
-shrink. Together with \eqref{eq:grow} this gives a second proof for \(C\).
-
 \section{Counting up to renaming}\label{sec:symmetric}
 \begin{definition}
 Extend a permutation \(\pi\) of variable names to terms by fixing
@@ -644,14 +667,8 @@ There is a symmetric confluent policy with exactly three patterns
 and no successful name for \(\K\).
 \end{theorem}
 \begin{proof}
-Give \(\I\) weight two, all other atoms weight one, and an application
-one plus the weights of its children. Renaming preserves this weight.
-A chain \eqref{eq:chain} gives successful terms of weights \(1,3,5\).
-Without a chain use \cref{lem:obstruction} with the variable tree
-containing \(0\) through \(n\) in order. Its weight exceeds \(n\), as
-does that of each term in \eqref{eq:tests}. Thus successful terms
-have unbounded weight. Either case gives three different weights,
-hence three different patterns. This argument requires no symmetry.
+The three witnesses of \cref{thm:min} have different weights.
+No two can be in the same orbit. This lower bound needs no symmetry.
 
 For the upper bound use the policy \(U\) defined, for any distinct
 variables \(a,b,c\), by
@@ -671,6 +688,7 @@ assignments. A plain output never succeeds on a fresh application.
 Thus the three representatives, of weights \(1,3,5\), give exactly
 three patterns.
 
+Every name now succeeds for \(\Scomb\), so no index is globally plain.
 One shrink takes the plain output to the chosen output at each exception.
 The contraction on \(0,1,2\) gives \(\Scomb\step\MS\) as in
 \eqref{eq:grow}. At the contracted end the last argument is an application.
@@ -680,14 +698,97 @@ None of these forms is an exceptional input. All three calls there
 are therefore plain. Now apply \cref{thm:common}.
 \end{proof}
 
-\subsection{Scope of the minimum}
-One successful name per term is unnecessary even with symmetry.
-The bound counts successful calls in \cref{def:policy}. There is no
-bound on nested lifts. The simulation is directed from strong steps to
-policy paths, and the construction admits a cycle. The lower bound
-does not prescribe the shapes of all optimal policies. Classifying them
-would require more information than the tested applications alone,
-by \cref{thm:failure}.
+\subsection{Which three patterns?}
+A chain at \(\K\) has the same weights as one at \(\Scomb\).
+To distinguish them we use a type invariant of the untyped reduction.
+The argument imposes no typing restriction on the policy or its inputs.
+
+\begin{lemma}\label{lem:typed}
+Let \(y\) be the variable of index zero. For any allowed \(A\),
+no \(R(A)\)-path leads from \(\K\,(\K\,y)\) to a term \(\Scomb\,p\).
+\end{lemma}
+\begin{proof}
+Use the usual Curry typing rules with a particular choice of types.
+A type is a Boolean stream. Form \(\alpha\to\beta\) by interleaving
+\(\alpha\) at even positions, starting at zero, and \(\beta\) at odd
+positions. Thus every type is an arrow in exactly one way.
+An environment \(\Gamma\) assigns one type to each variable.
+Application takes a term of type \(\alpha\to\beta\) and one of type
+\(\alpha\) to a term of type \(\beta\). The constant schemes are
+\[
+\begin{aligned}
+ \I &: \alpha\to\alpha, \qquad
+ \K : \alpha\to\beta\to\alpha,\\
+ \Scomb &: (\alpha\to\delta\to\gamma)\to
+           (\alpha\to\delta)\to\alpha\to\gamma .
+\end{aligned}
+\]
+Arrows associate to the right. If \(u\) is permitted for \(t\) at \(x\),
+then
+\begin{equation}\label{eq:type}
+ \Gamma\vdash u:\alpha\to\beta
+ \quad\Longleftrightarrow\quad
+ \Gamma[x:=\alpha]\vdash t:\beta .
+\end{equation}
+Induct on the choice. The variable and constant clauses follow from
+the first two schemes. Changing the type of an absent variable has
+no effect, so the \(\eta\)-clause follows from application.
+In a split the two children must have types
+\(\alpha\to\delta\to\beta\) and \(\alpha\to\delta\) for a common
+\(\delta\). By induction this is exactly the typing of the body.
+
+Each step preserves every assigned type. The ordinary rules follow
+from the schemes. For merge at \(\alpha\to\beta\), the payloads
+have types \(\delta\to\beta\) and \(\delta\), so their application
+has type \(\beta\). For shrink the \(\I\) forces
+\(\delta=\alpha\), leaving the payload of type \(\alpha\to\beta\).
+Application preserves the induction hypothesis. For a bracket lift
+decompose the result type as an arrow, apply \eqref{eq:type} at the
+source, use induction on the inner step and apply \eqref{eq:type}
+at the target. Having an arrow decomposition even for an arbitrary
+\(\eta\)-return is why we use streams.
+
+Let \(F,T\) be constantly false and constantly true, respectively,
+and assign \(F\) to \(y\). Then \(\K\,(\K\,y)\) has type
+\(F\to T\to F\). For \(\Scomb\,p\) to have that type would require
+\(F=T\to\delta\) for some \(\delta\). Their first bits disagree.
+\end{proof}
+
+\begin{theorem}[The patterns at the minimum]\label{thm:unique}
+Let \(A\) be allowed and \(R(A)\) confluent. Suppose three patterns
+cover all successes. There is a chain at \(\Scomb\), and every success
+is one of the successes of \(U\). If \(A\) is symmetric, the two sets
+of successes coincide.
+\end{theorem}
+\begin{proof}
+Apply \cref{lem:fork} to the variable \(y\) of \cref{lem:typed}. At the common reduct
+the arm starting at \(\Scomb\,(\K\,(\K\,y))\) must have left the form
+\(\Scomb\,p\), by \cref{lem:typed}. A step in \(p\) preserves that
+form. Neither \(\Scomb\) nor \(\Scomb\,p\) admits a root contraction,
+and the only bracket clause returning either is the \(\eta\)-clause.
+Thus some success occurs at \(\Scomb\) or at a term \(\Scomb\,p\).
+
+The three representatives bound the weights of all successes.
+The construction in \cref{thm:min} therefore forces a chain.
+Its three different weights use all three patterns. A chain at \(\K\)
+would make every successful source headed by \(\K\), contrary to the
+preceding paragraph. Hence the chain is at \(\Scomb\), and its orbits
+are precisely the three listed for \(U\). Symmetry carries each
+chain entry to every pair in its orbit.
+\end{proof}
+
+\subsection{Scope and an open question}
+The result determines successful pairs. It leaves the other outputs
+of the algorithm unspecified. The two policies of \cref{thm:failure}
+distinguish particular names. The minimum counts full calls, with no
+bound on nested lifts or on the length of simulations.
+
+Suppose a symmetric allowed policy has exactly the successes of \(U\)
+and every plain output reaches its chosen output. Does confluence
+then force \(\Scomb\many\MS\)? This restricted converse to \cref{thm:common}
+remains open here. The three successes fix the source calls in
+\eqref{eq:grow}, but leave the first target call on \(a\,c\,(b\,c)\)
+undetermined.
 
 \appendix
 \section{Formal verification}\label{sec:lean}
@@ -703,12 +804,13 @@ David's rules. The formal condition on policies is
 Subject and source file & Lean declaration\\
 \midrule
 \endhead
-\source{Strong/BracketPolicy.lean}{Rules and policies} & \decl{BracketPolicy}{24}{WithBracket}, \decl{BracketPolicy}{95}{Allowed}\\
+\source{Strong/BracketPolicy.lean}{Rules and policies} & \decl{BracketPolicy}{24}{WithBracket}, \decl{BracketPolicy}{98}{Allowed}\\
 \source{Strong/David/Peak.lean}{Plain fork} & \decl{David/Peak}{94}{not_confluent}\\
 \source{Strong/JoinCriterion.lean}{Cancellation} & \decl{JoinCriterion}{91}{one_criterion}, \decl{JoinCriterion}{110}{criterion}\\
-\source{Strong/BracketPolicy.lean}{Equations and outer test} & \decl{BracketPolicy}{121}{equations}, \decl{BracketPolicy}{160}{outer_repair}\\
-\source{Strong/OneName.lean}{One name per term} & \decl{OneName}{78}{simulate}, \decl{OneName}{84}{one_name_confluence}\\
-Disjoint names & \decl{OneName}{135}{different_names}\\
+\source{Strong/BracketPolicy.lean}{Equations and outer test} & \decl{BracketPolicy}{124}{equations}, \decl{BracketPolicy}{163}{outer_repair}\\
+\source{Strong/OneName.lean}{One name per term} & \decl{OneName}{83}{simulate}, \decl{OneName}{89}{one_name_confluence}\\
+Applying a bracket & \decl{OneName}{19}{apply_choice}\\
+Disjoint names & \decl{OneName}{140}{different_names}\\
 \addlinespace
 \source{Strong/David/Transfer.lean}{Closed mark} & \decl{David/Transfer}{88}{sMark}, \decl{David/Transfer}{124}{s_first}, \decl{David/Transfer}{130}{s_second}\\
 \source{Strong/David/Substitution.lean}{Fresh opening} & \decl{David/Substitution}{154}{block_open}\\
@@ -716,17 +818,21 @@ Disjoint names & \decl{OneName}{135}{different_names}\\
 Expansion alone & \decl{Expansion}{196}{expand_simulation}\\
 \source{Strong/ThreeTests.lean}{Three fixed inputs} & \decl{ThreeTests}{108}{three_confluence}, \decl{ThreeTests}{118}{three_exact}\\
 Cycle and example & \decl{ThreeTests}{139}{three_cycle}, \decl{ThreeTests}{148}{no_test_but_reduces}\\
-\source{Strong/Minimum.lean}{Obstruction} & \decl{Minimum}{265}{chain_or_test}, \decl{Minimum}{289}{bounded_chain}\\
-Lower bound & \decl{Minimum}{296}{minimum_three}\\
+\source{Strong/Minimum.lean}{Obstruction} & \decl{Minimum}{294}{chain_or_test}, \decl{Minimum}{326}{bounded_chain}\\
+Direct fork & \decl{Minimum}{251}{obstruction_fork}\\
+Common witnesses & \decl{Minimum}{334}{minimum_separated}, \decl{Minimum}{344}{minimum_three}\\
 \source{Strong/SameTests.lean}{Agreement on applications} & \decl{SameTests}{143}{tests_do_not_determine_confluence}\\
 Reachability & \decl{SameTests}{125}{stalled_paths}\\
 \addlinespace
-\source{Strong/Opening.lean}{Shared simulation} & \decl{Opening}{104}{FromPlain.simulate}\\
-Confluence & \decl{Opening}{108}{FromPlain.confluence}\\
+\source{Strong/Opening.lean}{Shared simulation} & \decl{Opening}{88}{FromPlain.simulate}\\
+Confluence & \decl{Opening}{92}{FromPlain.confluence}\\
 \source{Strong/Pattern.lean}{Both constructions} & \decl{Pattern}{20}{three_via_opening}, \decl{Pattern}{64}{uniform_confluence}\\
 Symmetric policy & \decl{Pattern}{89}{uniform_exact}, \decl{Pattern}{156}{uniform_relabel}\\
-\source{Strong/Orbits.lean}{Fresh names} & \decl{Orbits}{43}{all_fresh}, \decl{Orbits}{103}{infinitely_many_names}\\
-Success patterns & \decl{Orbits}{66}{uniform_orbits}, \decl{Orbits}{120}{minimum_mass}\\
+\source{Strong/Orbits.lean}{Fresh names} & \decl{Orbits}{49}{all_fresh}, \decl{Orbits}{123}{infinitely_many_names}\\
+Success patterns & \decl{Orbits}{90}{uniform_orbits}, \decl{Orbits}{133}{minimum_mass}\\
+\source{Strong/Rigidity.lean}{Type invariant} & \decl{Rigidity}{57}{Typing.bracket}, \decl{Rigidity}{74}{Typing.preserve}\\
+Excluding a \(\K\) chain at the minimum & \decl{Rigidity}{156}{early_S}, \decl{Rigidity}{218}{forced_S}\\
+Optimal policies & \decl{Rigidity}{170}{uniform_cover}, \decl{Rigidity}{231}{only_S}, \decl{Rigidity}{241}{optimal_hits}\\
 \bottomrule
 \end{longtable}}
 
@@ -743,14 +849,17 @@ while \cref{thm:one} is a directed simulation.
 The formal induction in \cref{lem:frame} takes a relation with
 reflexivity, the three contractions, application and three lifting
 clauses. The path and bracket conditions given here establish those
-clauses in each use. No general cancellation property enters that
-induction. For the lower bound in \cref{thm:orbits}, the three distinct
+clauses in each use. Lean checks the two instances of \cref{lem:open}
+separately. No general cancellation property enters the induction. For the lower bound in \cref{thm:orbits}, the three distinct
 weights give the separation. The formal consequence
-\decl{Orbits}{135}{minimum_orbits} excludes coverage by the renamings
-of any two source terms.
+\decl{Orbits}{154}{minimum_orbits} excludes coverage by the renamings
+of any two source terms. The numerical proof needs neither the type
+invariant nor equality of conversions. The classification in
+\cref{thm:unique} uses the type invariant only to exclude a chain
+at \(\K\) when there are just three patterns.
 
-The pinned revision checks 34 modules, 158 exact axiom sets and the
-named dependencies of 25 results.
+The pinned revision checks 35 modules, 181 exact axiom sets and
+the named dependencies of 34 results.
 The only axioms used are propositional extensionality and quotient
 soundness.
 \input{references.tex}

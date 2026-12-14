@@ -21,9 +21,9 @@ The [classification](Strong/Rigidity.lean#L241) adds a conclusion to the numeric
 
 [Type preservation](Strong/Rigidity.lean#L74) uses Boolean streams with interleaving as the arrow constructor. Even and odd positions give its two-sided inverse. Thus every type decomposes as an arrow, including the type of a fresh eta return. A permitted output has type `α → β` exactly when the body has type `β` with the tested name assigned `α`. A split uses the same intermediate type in the two child derivations. These assignments are an invariant of paths in the untyped system. Typability is never a premise on the policy.
 
-With F the all-false stream and T the all-true stream, `K (K y)` has type `F → T → F` when y has type F. No `S p` can have it, since that would require `F = T → δ` and the first bits disagree. The [fork](Strong/Minimum.lean#L251) for v = y must therefore leave the form `S p` on the other arm. This [forces a hit](Strong/Rigidity.lean#L156) at S or some `S p`, ruling out a cover occupied by a K chain.
+With F the all-false stream and T the all-true stream, `K (K y)` has type `F → T → F` when y, the variable of index zero, has type F. No `S p` can have it, since that would require `F = T → δ` and the first bits disagree. In any join of the [fork](Strong/Minimum.lean#L251) for v = y, the arm starting at `S (K (K y))` must therefore take a first step out of the form `S p`. This [forces a hit](Strong/Rigidity.lean#L156) at S or some `S p`, ruling out a cover occupied by a K chain.
 
-Even without symmetry, there is [an S chain](Strong/Rigidity.lean#L218) and [all hits have one of its three shapes](Strong/Rigidity.lean#L231). Symmetry fills the three orbits, so the set of successful pairs is exactly that of `uniform`. Equality of full policies and a converse giving confluence from that set alone are outside this result. The earlier separation in [SameTests.lean](Strong/SameTests.lean) uses fixed names.
+With a three-pattern cover, even without symmetry, there is [an S chain](Strong/Rigidity.lean#L218) and [all hits have one of its three shapes](Strong/Rigidity.lean#L231). Symmetry fills the three orbits, so the set of successful pairs is exactly that of `uniform`. Equality of full policies and a converse giving confluence from that set alone are outside this result. The earlier separation in [SameTests.lean](Strong/SameTests.lean) uses fixed names.
 
 ### Audit of the marked transfer
 
@@ -117,10 +117,10 @@ The first 120 axiom reports match [the earlier three-input result](https://githu
 
 | Claim | Lean entry point |
 |---|---|
-| Exact terms, bracket and reduction | [Strong.Step](Strong/Core.lean) |
+| Exact terms, bracket and reduction | [Strong.Step](Strong/Core.lean#L39) |
 | Equivalence with Hindley and Seldin's deductive presentation | [Strong.Textbook.exact_relation](Strong/Specification.lean) |
-| Analytic proof by eliminating transitivity | [Strong.Minari.confluence](Strong/Minari.lean) |
-| Repaired proof by parallel developments of marked SKI terms | [Strong.David.confluence](Strong/David.lean) |
+| Analytic proof by eliminating transitivity | [Strong.Minari.confluence](Strong/Minari.lean#L100) |
+| Repaired proof by parallel developments of marked SKI terms | [Strong.David.confluence](Strong/David.lean#L44) |
 | Repaired transfer inside David’s auxiliary system | [Strong.David.repaired_transfer](Strong/David/Auxiliary.lean#L130) |
 | Neither choice of a single marked endpoint suffices | [Peak.both_marks_needed](Strong/David/Auxiliary.lean#L175) |
 | Corrected subterm and erasure statements | [Strong.David.Labels](Strong/David/Repairs.lean) |
@@ -148,6 +148,14 @@ The first 120 axiom reports match [the earlier three-input result](https://githu
 | Exact patterns up to permutation, with a lower bound by weight | [uniform_orbits, minimum_mass and minimum_orbits](Strong/Orbits.lean) |
 | A common triple with separated weights and names | [minimum_separated](Strong/Minimum.lean#L334) |
 | Every symmetric three-pattern optimum has the same hits | [optimal_hits](Strong/Rigidity.lean#L241) |
+
+## Checks on the 14 December articles
+
+[Issue 1](https://github.com/mhenglein/TLCA-1-confluence-strong-reduction/issues/1) records the scope and handoff. Separate internal AI readers compared the revisions with the [previous articles](https://github.com/mhenglein/TLCA-1-confluence-strong-reduction/tree/521456af474eee452bd68568befaae2b40694331/paper) and the formal statements. The resulting clarifications include the choice of index zero in the type obstruction, the freshness needed for substitution, and the scope of the counterexample to marking a single endpoint.
+
+Both articles pin the local proof commit `91d735ba1626f3faf383c27c861f5a9444f358bd`. All 28 declaration links in the [main paper](paper/strong-reduction.pdf) and 48 in the [companion](paper/fresh-variables.pdf) were checked against that Git object, including line numbers. The PDF links require the commit to be available on GitHub for online use. The [proof index](#lean-proof-index) works from this checkout.
+
+All 24 pages were rendered and inspected. The fonts are embedded and all 124 internal PDF links resolve. Tectonic 0.17.0 passed the [clean build checks](paper/README.md). The seven files extracted from the [source ZIP](paper/tlca-1-sources.zip) matched the staged inputs. An independent build from those files reproduced both PDFs and the ZIP byte for byte. The [download on main](https://raw.githubusercontent.com/mhenglein/TLCA-1-confluence-strong-reduction/refs/heads/main/paper/tlca-1-sources.zip) follows the published version.
 
 ## Review of the 13 December articles
 

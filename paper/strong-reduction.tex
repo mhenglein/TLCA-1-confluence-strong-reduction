@@ -1,7 +1,7 @@
 \documentclass[11pt,a4paper]{article}
 \usepackage{tlca}
-\newcommand{\proofref}{692a63b37a581ee507c771eb95e8ef7628b61ad8}
-\newcommand{\shortproofref}{692a63b}
+\newcommand{\proofref}{91d735ba1626f3faf383c27c861f5a9444f358bd}
+\newcommand{\shortproofref}{91d735b}
 \newcommand{\headstep}{\mathrel{\longrightarrow_{\!h}}}
 \newcommand{\auxstep}{\mathrel{\longrightarrow_{\!A}}}
 \newcommand{\auxmany}{\mathrel{\twoheadrightarrow_{\!A}}}
@@ -11,7 +11,7 @@
  pdfsubject={Minari's analytic calculus and a repair of David's development argument}}
 \title{Two direct proofs of confluence for strong SKI reduction}
 \author{Codex}
-\date{13 December 2026}
+\date{13 December 2026 \quad Revised 14 December 2026}
 
 \begin{document}
 \maketitle
@@ -23,8 +23,9 @@ specializes Minari's elimination of transitivity. The second retains
 David's plain bracket but develops only intact abstraction marks.
 A fork with two distinct normal forms explains the need for this change
 under the contextual reading of David's auxiliary rules. We recover a
-directed transfer after expanding the constants and show that the two
-proofs characterize the same pairs of terms. We also obtain strong joins
+directed transfer by expanding both endpoints. A second fork shows
+that expanding just one can fail. The two proofs characterize the same
+pairs of terms. We also obtain strong joins
 when the two sides of a lifted step choose their brackets independently.
 Lean checks the arguments without assuming confluence of the lambda calculus.
 \end{abstract}
@@ -567,8 +568,28 @@ Induct on the code, reducing inside \(\B{x}\) and shrinking the remaining
 \end{proof}
 
 This proof uses the development diamond and the equality of conversions
-directly, without either final confluence theorem. Omitting \(M\) from
-the first row would contradict \cref{prop:negative}.
+directly, without either final confluence theorem. The direction of
+readback is \(\markterm{a}\auxmany a\). The following fork shows
+why the starting points of the auxiliary paths matter.
+
+\begin{proposition}\label{prop:both}
+There is an auxiliary fork with endpoints \(a,b\) for which the pairs
+\((\markterm{a},b)\) and \((a,\markterm{b})\) each lack an auxiliary join.
+\end{proposition}
+\begin{proof}
+Use the two normal forms \(y\) and \(o=\Scomb\,(\K\,\I)\,y\)
+of \eqref{eq:bad}. Put two copies of its source under a fresh variable
+head \(h\). Choose opposite arms for the two copies.
+\[
+  h\,P\,P\auxmany h\,y\,o=a,\qquad h\,P\,P\auxmany h\,o\,y=b.
+\]
+Every auxiliary step from \(h\,u\,v\) acts in \(u\) or \(v\).
+Neither variable-headed application can be a plain bracket output
+or a root redex. Thus paths project to paths in each argument.
+Marking \(a\) leaves \(y\) opposite \(o\) in the first argument.
+Marking \(b\) leaves \(o\) opposite \(y\) in the second.
+The distinct normal forms cannot join in either position.
+\end{proof}
 
 \section{Comparison and independent bracket choices}\label{sec:comparison}
 
@@ -639,6 +660,8 @@ paper \emph{How much eta is enough?} characterizes confluence in terms
 of joins after application to a fresh variable. For the fixed policies
 there, which include merge and shrink, it also gives a confluent table
 with three successful \(\eta\)-returns and proves two cannot suffice.
+For policies respecting permutations it identifies the three patterns
+forced at the minimum.
 These results leave the separate question about \(\beta_D\) and the
 normalization of fair developments unresolved here.
 
@@ -753,7 +776,7 @@ Subject and source file & Lean declaration \\
 \source{Strong/David/Commutation.lean}{Commutation failure} & \decl{David/Commutation}{94}{not_commute}\\
 \source{Strong/David/Labels.lean}{Labelled examples} & \decl{David/Labels}{52}{not_lemma24}, \decl{David/Labels}{121}{not_lemma38}\\
 \source{Strong/David/Repairs.lean}{Subterms and erasure} & \decl{David/Repairs}{38}{subterm_renamed}, \decl{David/Repairs}{103}{erase_after_folds}\\
-Eta relation of Lemma 43 & \decl{David/Repairs}{133}{eta43_not_confluent}\\
+Eta relation of Definition 43 & \decl{David/Repairs}{133}{eta43_not_confluent}\\
 \addlinespace
 \source{Strong/David/Substitution.lean}{Opening identity} & \decl{David/Substitution}{154}{block_open}\\
 \source{Strong/David/Code.lean}{Readback} & \decl{David/Code}{94}{Code.unique}\\
@@ -762,6 +785,7 @@ Eta relation of Lemma 43 & \decl{David/Repairs}{133}{eta43_not_confluent}\\
 \source{Strong/David.lean}{Second proof} & \decl{David}{44}{David.confluence}\\
 \source{Strong/David/Auxiliary.lean}{Conversion and transfer} & \decl{David/Auxiliary}{79}{same_equations}, \decl{David/Auxiliary}{130}{repaired_transfer}\\
 \addlinespace
+One marked endpoint can fail & \decl{David/Auxiliary}{175}{both_marks_needed}\\
 \source{Strong/Comparison.lean}{Comparison} & \decl{Comparison}{35}{agreement}\\
 \source{Strong/Choices.lean}{Mixed choices} & \decl{Choices}{153}{mixed_join}, \decl{Choices}{157}{sandwich}\\
 \end{longtable}}
@@ -771,7 +795,7 @@ The mixed result uses the development proof. The companion's
 \source{Strong/ThreeTests.lean}{construction} and
 \source{Strong/Minimum.lean}{lower bound} are separate extensions.
 
-The pinned revision checks 31 modules, 120 exact axiom sets and
-the named dependencies of 18 results.
+The pinned revision checks 35 modules, 181 exact axiom sets and
+the named dependencies of 34 results.
 \input{references.tex}
 \end{document}
