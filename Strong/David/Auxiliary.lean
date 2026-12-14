@@ -143,5 +143,54 @@ theorem confluence_via_auxiliary : Confluent Step := by
   obtain ⟨d, r, s, _⟩ := repaired_transfer (same_equations.mp peak)
   exact ⟨d, r, s⟩
 
+namespace Peak
+
+/-- A variable at the head keeps the two argument positions independent. -/
+private theorem slots {a b t} (p : Star (Aux true) (var 2 ◇ a ◇ b) t) :
+    ∃ u v, t = var 2 ◇ u ◇ v ∧ Star (Aux true) a u ∧ Star (Aux true) b v := by
+  generalize e : var 2 ◇ a ◇ b = s at p
+  induction p generalizing a b with
+  | refl => exact ⟨_, _, e.symm, .refl, .refl⟩
+  | cons g rest ih =>
+    cases g <;> try cases e
+    · next h =>
+      generalize f : var 2 ◇ a = l at h
+      cases h <;> try cases f
+      · next k => exact (normal_var _ k).elim
+      · next k =>
+        obtain ⟨_, _, r, i, j⟩ := ih rfl
+        exact ⟨_, _, r, .cons k i, j⟩
+      · next x t _ _ =>
+        have bad : Shape (var 2 ◇ a) := f.symm ▸ block_shape x t
+        cases bad
+    · next h =>
+      obtain ⟨_, _, r, i, j⟩ := ih rfl
+      exact ⟨_, _, r, i, .cons h j⟩
+    · next x t _ _ =>
+      have bad : Shape (var 2 ◇ a ◇ b) := e.symm ▸ block_shape x t
+      cases bad
+
+/-- Even choosing which endpoint to mark after seeing the fork can fail.
+Use two copies of the same fork, with the arms in opposite orders. -/
+theorem both_marks_needed :
+    ∃ s a b, Star (Aux true) s a ∧ Star (Aux true) s b ∧
+      ¬ (∃ d, Star (Aux true) (mark a) d ∧ Star (Aux true) b d) ∧
+      ¬ (∃ d, Star (Aux true) a d ∧ Star (Aux true) (mark b) d) := by
+  have swap := Star.single to_other
+  refine ⟨var 2 ◇ source ◇ source, var 2 ◇ var 0 ◇ other, var 2 ◇ other ◇ var 0,
+    aux_app (aux_app .refl to_var) swap, aux_app (aux_app .refl swap) to_var, ?_, ?_⟩
+  · rintro ⟨_, l, r⟩
+    obtain ⟨_, _, rfl, p, _⟩ := slots l
+    obtain ⟨_, _, e, q, _⟩ := slots r
+    cases e
+    cases (fixed (normal_var 0) p).trans (fixed (normal_right 0) q).symm
+  · rintro ⟨_, l, r⟩
+    obtain ⟨_, _, rfl, _, p⟩ := slots l
+    obtain ⟨_, _, e, _, q⟩ := slots r
+    cases e
+    cases (fixed (normal_right 0) p).trans (fixed (normal_var 0) q).symm
+
+end Peak
+
 end David
 end Strong

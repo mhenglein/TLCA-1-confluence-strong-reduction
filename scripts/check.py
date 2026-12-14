@@ -87,9 +87,9 @@ def main():
         result = run("lake", "env", "lean", "Check.lean").splitlines()
         check(result == expected, "\n".join(difflib.unified_diff(expected, result)))
         print(f"Checked the statements and {len(result)} exact axiom sets.")
-        run("lake", "env", "lean", "scripts/Dependencies.lean")
+        print(run("lake", "env", "lean", "scripts/Dependencies.lean"))
         routes = re.findall(r"^  checkRoute (\S+)", Path("scripts/Dependencies.lean").read_text(), re.M)
-        check(len(set(routes)) == len(routes) == 25, "Missing or duplicated proof dependency checks")
+        check(len(set(routes)) == len(routes) == 34, "Missing or duplicated proof dependency checks")
         print(f"Checked the named proof dependencies of {len(routes)} results.")
         # Strong imports every proof module. Replay its entire transitive environment.
         replay = run("lake", "env", "leanchecker", "--fresh", "Strong")

@@ -29,6 +29,10 @@ example : ∀ {a b}, Converts (David.Aux true) a b →
     ∃ d, Red a d ∧ Red b d ∧ Star (David.Aux true) (David.mark a) d ∧
       Star (David.Aux true) (David.mark b) d := David.repaired_transfer
 example : Confluent Step := David.confluence_via_auxiliary
+example : ∃ s a b, Star (David.Aux true) s a ∧ Star (David.Aux true) s b ∧
+    ¬ (∃ d, Star (David.Aux true) (David.mark a) d ∧ Star (David.Aux true) b d) ∧
+    ¬ (∃ d, Star (David.Aux true) a d ∧ Star (David.Aux true) (David.mark b) d) :=
+  David.Peak.both_marks_needed
 
 open David.Labels in
 example : ∀ {i j x y u v t w}, Bracket i y u t → Bracket j x v w → Sub t w →
@@ -145,6 +149,39 @@ example : Allowed A → Confluent (WithBracket A) →
 example : Allowed A → Confluent (WithBracket A) → ∀ u v,
     ∃ f x, (occ x f = false ∧ A x (f ◇ var x) = f) ∧ (∀ r, f ≠ relabel r u ∧ f ≠ relabel r v) :=
   minimum_orbits
+end
+
+-- The same witnesses work for the literal and pattern bounds.
+section
+open Strong.JoinCriterion
+variable {A : Nat → Term → Term}
+
+example : ∀ {x a u}, Choice x a u → ∀ v,
+    Star (WithBracket A) (u ◇ v) (subst x v a) := apply_choice
+example : Allowed A → ∀ y, ∃ t, Star (WithBracket A) t (S ◇ (K ◇ (K ◇ y))) ∧
+    Star (WithBracket A) t (K ◇ (K ◇ y)) := Minimum.obstruction_fork
+example : Allowed A → Confluent (WithBracket A) →
+    ∃ f g h x y z, Hit A f x ∧ Hit A g y ∧ Hit A h z ∧
+      David.mass f < David.mass g ∧ David.mass g < David.mass h ∧
+      x ≠ y ∧ x ≠ z ∧ y ≠ z := minimum_separated
+
+-- Representatives carry both coordinates by the same bijection.
+example : ∀ u f x, ImageOf u f x ↔
+    ∃ r, Permutes r ∧ f = relabel r u.1 ∧ x = r u.2 := fun _ _ _ => Iff.rfl
+example : ThreeCover A ↔ (∃ u v w, ∀ {f x}, Hit A f x →
+    ImageOf u f x ∨ ImageOf v f x ∨ ImageOf w f x) := Iff.rfl
+example : ∃ A, Allowed A ∧ Symmetric A ∧ Confluent (WithBracket A) ∧ ThreeCover A :=
+  ⟨uniform, uniform_ok, uniform_symmetric, uniform_confluence, uniform_cover⟩
+example : Allowed A → Confluent (WithBracket A) →
+    (∃ x, Hit A S x) ∨ ∃ p x, Hit A (S ◇ p) x := early_S
+example : Allowed A → Confluent (WithBracket A) → ThreeCover A →
+    ∃ i j k, Hit A S i ∧ Hit A (S ◇ var i) j ∧ Hit A (S ◇ var i ◇ var j) k := forced_S
+example : Allowed A → Confluent (WithBracket A) → ThreeCover A →
+    ∀ {f x}, Hit A f x → Hit uniform f x := only_S
+example : Allowed A → Confluent (WithBracket A) → Symmetric A → ThreeCover A →
+    ∀ {f x}, Hit A f x ↔ occ x f = false ∧
+      (f = S ∨ (∃ i, f = S ◇ var i) ∨ ∃ i j, i ≠ j ∧ f = S ◇ var i ◇ var j) :=
+  fun ok cr sym cov => (optimal_hits ok cr sym cov).trans uniform_exact
 end
 
 -- The verifier compares every line with the exact expected set.
@@ -306,3 +343,26 @@ end
 #print axioms Strong.JoinCriterion.minimum_orbits
 #print axioms Strong.JoinCriterion.three_from_plain
 #print axioms Strong.JoinCriterion.three_via_opening
+#print axioms Strong.David.Peak.both_marks_needed
+#print axioms Strong.JoinCriterion.WithBracket.app
+#print axioms Strong.JoinCriterion.apply_choice
+#print axioms Strong.JoinCriterion.Minimum.obstruction_fork
+#print axioms Strong.JoinCriterion.Separated
+#print axioms Strong.JoinCriterion.Chain.separated
+#print axioms Strong.JoinCriterion.chain_or_large_hit
+#print axioms Strong.JoinCriterion.minimum_separated
+#print axioms Strong.JoinCriterion.Symmetric.map
+#print axioms Strong.JoinCriterion.Symmetric.fill
+#print axioms Strong.JoinCriterion.outside_two
+#print axioms Strong.JoinCriterion.Typing.arrow
+#print axioms Strong.JoinCriterion.Typing.bracket
+#print axioms Strong.JoinCriterion.Typing.preserve
+#print axioms Strong.JoinCriterion.Typing.incompatible
+#print axioms Strong.JoinCriterion.early_S
+#print axioms Strong.JoinCriterion.ImageOf
+#print axioms Strong.JoinCriterion.ThreeCover
+#print axioms Strong.JoinCriterion.uniform_cover
+#print axioms Strong.JoinCriterion.ThreeCover.chain
+#print axioms Strong.JoinCriterion.forced_S
+#print axioms Strong.JoinCriterion.only_S
+#print axioms Strong.JoinCriterion.optimal_hits

@@ -5,7 +5,7 @@ Fewer than three successful source terms cannot suffice, even if the policy
 can make arbitrary permitted choices below the root of an application.
 -/
 namespace Strong.JoinCriterion
-open Term
+open Term David
 
 /-- A chain of successful brackets at a constant and its two initial applications. -/
 def Chain (A : Nat → Term → Term) : Prop :=
@@ -19,15 +19,24 @@ def HasThree (A : Nat → Term → Term) : Prop :=
 
 variable {A : Nat → Term → Term}
 
-theorem Chain.three (h : Chain A) : HasThree A := by
-  obtain ⟨H, x, y, z, c, a, b, d⟩ := h
+/-- One triple witnesses both bounds. Renaming preserves the strict weight gaps. -/
+def Separated (A : Nat → Term → Term) : Prop :=
+  ∃ f g h x y z, Hit A f x ∧ Hit A g y ∧ Hit A h z ∧
+    mass f < mass g ∧ mass g < mass h ∧ x ≠ y ∧ x ≠ z ∧ y ≠ z
+
+theorem Separated.three (p : Separated A) : HasThree A := by
+  obtain ⟨_, _, _, _, _, _, a, b, c, i, j, names⟩ := p
+  refine ⟨_, _, _, _, _, _, a, b, c, ⟨?_, ?_, ?_⟩, names⟩ <;> rintro rfl <;> omega
+
+theorem Chain.separated (h : Chain A) : Separated A := by
+  obtain ⟨_, _, _, _, _, a, b, c⟩ := h
   have u := b.1
-  have v := d.1
-  simp only [occ, Bool.or_eq_false_iff] at u v
-  have fresh {i j} (e : (i == j) = false) : j ≠ (i : Nat) := by
-    rintro rfl; simp at e
-  refine ⟨_, _, _, _, _, _, a, b, d, ⟨?_, ?_, ?_⟩, fresh u.2, fresh v.1.2, fresh v.2⟩ <;>
-    rcases c with rfl | rfl <;> intro e <;> cases e
+  have v := c.1
+  simp [occ] at u v
+  exact ⟨_, _, _, _, _, _, a, b, c, by simp only [mass]; omega, by simp only [mass]; omega,
+    Ne.symm u.2, Ne.symm v.1.2, Ne.symm v.2⟩
+
+theorem Chain.three (h : Chain A) : HasThree A := h.separated.three
 
 namespace Minimum
 
@@ -215,23 +224,43 @@ theorem slice_path (ok : Allowed A) {a b y} (vy : Variables y)
     · exact ih term
     · exact .inr done
 
-/-- Two fresh arguments expose the constant y. -/
-theorem obstruction (y : Term) : Red (S ◇ (K ◇ (K ◇ y))) (K ◇ (K ◇ y)) := by
+/-- Closing the two ends of the same three ordinary contractions. -/
+private theorem close_ends (y : Term) :
+    ∃ x z, br x (br z (S ◇ (K ◇ (K ◇ y)) ◇ var x ◇ var z)) = S ◇ (K ◇ (K ◇ y)) ∧
+      br x (br z y) = K ◇ (K ◇ y) := by
   let x := bound y
   let z := x + 1
   have xy : occ x y = false := occ_bound (Nat.le_refl _)
   have zy : occ z y = false := occ_bound (Nat.le_succ _)
-  have zx : occ z (var x) = false := distinctAtoms (Nat.succ_ne_self _)
   have fresh : occ z (S ◇ (K ◇ (K ◇ y)) ◇ var x) = false := by
     change (occ z y || occ z (var x)) = false
-    rw [zy, zx]; rfl
+    rw [zy, show occ z (var x) = false from distinctAtoms (Nat.succ_ne_self _)]
+    rfl
+  refine ⟨x, z, ?_, ?_⟩
+  · rw [br_eta fresh, br_eta (a := S ◇ (K ◇ (K ◇ y))) xy]
+  · rw [br_fresh zy, br_fresh (t := K ◇ y) xy]
+
+theorem obstruction (y : Term) : Red (S ◇ (K ◇ (K ◇ y))) (K ◇ (K ◇ y)) := by
+  obtain ⟨x, z, l, r⟩ := close_ends y
   have h : Red (S ◇ (K ◇ (K ◇ y)) ◇ var x ◇ var z) y :=
     .cons .s (.cons (.left .k) (.single .k))
-  have p := Red.abs z h
-  rw [br_eta fresh, br_fresh zy] at p
-  have q := Red.abs x p
-  rw [br_eta (a := S ◇ (K ◇ (K ◇ y))) xy, br_fresh (t := K ◇ y) xy] at q
-  exact q
+  simpa only [l, r] using Red.abs x (Red.abs z h)
+
+/-- A fork in the policy itself. Optimize at once, or first contract under
+both brackets. Neither a strong path nor equality of conversions is needed. -/
+theorem obstruction_fork (ok : Allowed A) (y : Term) :
+    ∃ t, Star (WithBracket A) t (S ◇ (K ◇ (K ◇ y))) ∧ Star (WithBracket A) t (K ◇ (K ◇ y)) := by
+  obtain ⟨x, z, l, r⟩ := close_ends y
+  have close (a : Term) : Star (WithBracket A) (A x (A z a)) (br x (br z a)) :=
+    (Star.lift (A x) (WithBracket.abs x) (optimize (ok z a))).trans (optimize (ok x _))
+  have h : Star (WithBracket A) (S ◇ (K ◇ (K ◇ y)) ◇ var x ◇ var z) y :=
+    .cons .s (.cons (.left .k) (.single .k))
+  have p := Star.lift (A x) (WithBracket.abs x) (Star.lift (A z) (WithBracket.abs z) h)
+  have left := close (S ◇ (K ◇ (K ◇ y)) ◇ var x ◇ var z)
+  have right := p.trans (close y)
+  rw [l] at left
+  rw [r] at right
+  exact ⟨_, left, right⟩
 
 /-- The payload contains every name through n. -/
 def listVars : Nat → Term
@@ -264,8 +293,8 @@ open Minimum
 unless a constant already has a chain. No confluence of Step is used. -/
 theorem chain_or_test (ok : Allowed A) (cr : Confluent (WithBracket A))
     {y} (vy : Variables y) : Chain A ∨ TestAt A y := by
-  have eq := (equations ok).mpr (.many (obstruction y))
-  obtain ⟨_, p, q⟩ := eq_meet cr eq
+  obtain ⟨_, l, r⟩ := obstruction_fork ok y
+  obtain ⟨_, p, q⟩ := cr l r
   rcases slice_path ok vy p .skky with u | d
   · rcases slice_path ok vy q .kky with v | d
     · have bad := u.trans v.symm
@@ -273,18 +302,26 @@ theorem chain_or_test (ok : Allowed A) (cr : Confluent (WithBracket A))
     · exact d
   · exact d
 
-/-- With either a bounded set of successful terms or a bounded set of
-test names the constant chain is forced. -/
-theorem chain_or_large (ok : Allowed A) (cr : Confluent (WithBracket A)) (n : Nat) :
-    Chain A ∨ ∃ f x, Hit A f x ∧ n < bound f ∧ n < x := by
+/-- The same payload forces a large weight and a fresh name above the
+cutoff. Its variable bound is large too. -/
+theorem chain_or_large_hit (ok : Allowed A) (cr : Confluent (WithBracket A)) (n : Nat) :
+    Chain A ∨ ∃ f x, Hit A f x ∧ n < mass f ∧ n < bound f ∧ n < x := by
+  have large : n < mass (listVars n) := by
+    induction n with
+    | zero => exact Nat.zero_lt_succ _
+    | succ n ih => rw [listVars, mass, mass]; omega
   rcases chain_or_test ok cr (listVars_tree n) with c | ⟨f, x, hit, pos⟩
   · exact .inl c
-  refine .inr ⟨f, x, hit, ?_, ?_⟩
-  · have h := listVars_bound n
-    rcases pos with rfl | rfl | rfl <;> simpa [bound] using h
-  · apply listVars_large
-    have h := hit.1
-    rcases pos with rfl | rfl | rfl <;> simpa [occ] using h
+  have b := listVars_bound n
+  have fresh := hit.1
+  refine .inr ⟨f, x, hit, ?_⟩
+  rcases pos with rfl | rfl | rfl <;>
+    simp only [mass, bound, occ, Bool.false_or, Nat.zero_max] at fresh ⊢ <;>
+    exact ⟨by omega, b, listVars_large fresh⟩
+
+theorem chain_or_large (ok : Allowed A) (cr : Confluent (WithBracket A)) (n : Nat) :
+    Chain A ∨ ∃ f x, Hit A f x ∧ n < bound f ∧ n < x :=
+  (chain_or_large_hit ok cr n).imp_right fun ⟨_, _, p, _, h⟩ => ⟨_, _, p, h⟩
 
 theorem bounded_chain (ok : Allowed A) (cr : Confluent (WithBracket A))
     (n : Nat) (small : ∀ f x, Hit A f x → bound f ≤ n ∨ x ≤ n) : Chain A := by
@@ -292,14 +329,19 @@ theorem bounded_chain (ok : Allowed A) (cr : Confluent (WithBracket A))
   · exact chain
   · exact ((small f x hit).elim (Nat.not_le_of_gt a) (Nat.not_le_of_gt b)).elim
 
+/-- Increase both the weight and the tested name unless a chain already
+gives three different weights with distinct names. -/
+theorem minimum_separated (ok : Allowed A) (cr : Confluent (WithBracket A)) : Separated A := by
+  rcases chain_or_large_hit ok cr 0 with c | ⟨a, x, p, _⟩
+  · exact c.separated
+  rcases chain_or_large_hit ok cr (max (mass a) x) with c | ⟨b, y, q, m, _, i⟩
+  · exact c.separated
+  rcases chain_or_large_hit ok cr (max (mass b) y) with c | ⟨d, z, r, n, _, j⟩
+  · exact c.separated
+  exact ⟨_, _, _, _, _, _, p, q, r, by omega, by omega, by omega, by omega, by omega⟩
+
 /-- At least three successful pairs, with both coordinates pairwise distinct. -/
-theorem minimum_three (ok : Allowed A) (cr : Confluent (WithBracket A)) : HasThree A := by
-  rcases chain_or_large ok cr 0 with c | ⟨a, x, p, _, _⟩
-  · exact c.three
-  rcases chain_or_large ok cr (max (bound a) x) with c | ⟨b, y, q, m, i⟩
-  · exact c.three
-  rcases chain_or_large ok cr (max (bound b) y) with c | ⟨d, z, r, n, j⟩
-  · exact c.three
-  refine ⟨_, _, _, _, _, _, p, q, r, ⟨?_, ?_, ?_⟩, ?_, ?_, ?_⟩ <;> rintro rfl <;> omega
+theorem minimum_three (ok : Allowed A) (cr : Confluent (WithBracket A)) : HasThree A :=
+  (minimum_separated ok cr).three
 
 end Strong.JoinCriterion

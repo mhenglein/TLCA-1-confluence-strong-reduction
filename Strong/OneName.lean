@@ -14,13 +14,18 @@ def OneName (B : Nat → Term → Term) : Prop :=
 
 variable {B : Nat → Term → Term}
 
-/-- Ordinary I, K, S steps suffice to reapply any permitted bracket. -/
-theorem reapply {x a u} (p : Choice x a u) : Star (WithBracket B) (u ◇ var x) a := by
+/-- Applying any permitted bracket implements substitution by ordinary
+contractions. The argument need not be a variable. -/
+theorem apply_choice {x a u} (p : Choice x a u) (v : Term) :
+    Star (WithBracket B) (u ◇ v) (subst x v a) := by
   induction p with
-  | i => exact .single .i
-  | k => exact .single .k
-  | eta => exact .refl
-  | pair _ _ ih ig => exact .cons .s ((basis B).app ih ig)
+  | i => rw [subst, if_pos rfl]; exact .single .i
+  | k h => rw [subst_fresh h]; exact .single .k
+  | eta h => rw [subst, subst_fresh h, subst, if_pos rfl]; exact .refl
+  | pair _ _ ih ig => exact .cons .s (WithBracket.app ih ig)
+
+theorem reapply {x a u} (p : Choice x a u) : Star (WithBracket B) (u ◇ var x) a := by
+  simpa only [David.subst_same] using apply_choice (B := B) p (var x)
 
 theorem support (z : Nat) (σ : Nat → Term) (a : Term) :
     occ z (inst σ a) = false ↔ ∀ y, occ y a = true → occ z (σ y) = false := by
@@ -54,8 +59,8 @@ theorem simulate_inst (ok : Allowed B) (one : OneName B) {a b}
   | i => exact .single .i
   | k => exact .single .k
   | s => exact .single .s
-  | left _ ih => exact (basis B).app (ih σ) .refl
-  | right _ ih => exact (basis B).app .refl (ih σ)
+  | left _ ih => exact WithBracket.app (ih σ) .refl
+  | right _ ih => exact WithBracket.app .refl (ih σ)
   | @abs x a b h ih =>
     obtain ⟨z, hz, eta⟩ := one (inst σ (br x a))
     have ha : occ z (inst σ (block x a)) = false := by

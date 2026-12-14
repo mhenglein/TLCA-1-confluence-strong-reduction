@@ -156,3 +156,26 @@
 'Strong.JoinCriterion.minimum_orbits' depends on axioms: [propext, Quot.sound]
 'Strong.JoinCriterion.three_from_plain' does not depend on any axioms
 'Strong.JoinCriterion.three_via_opening' depends on axioms: [propext, Quot.sound]
+'Strong.David.Peak.both_marks_needed' does not depend on any axioms
+'Strong.JoinCriterion.WithBracket.app' does not depend on any axioms
+'Strong.JoinCriterion.apply_choice' depends on axioms: [propext, Quot.sound]
+'Strong.JoinCriterion.Minimum.obstruction_fork' depends on axioms: [propext, Quot.sound]
+'Strong.JoinCriterion.Separated' does not depend on any axioms
+'Strong.JoinCriterion.Chain.separated' depends on axioms: [propext, Quot.sound]
+'Strong.JoinCriterion.chain_or_large_hit' depends on axioms: [propext, Quot.sound]
+'Strong.JoinCriterion.minimum_separated' depends on axioms: [propext, Quot.sound]
+'Strong.JoinCriterion.Symmetric.map' depends on axioms: [propext, Quot.sound]
+'Strong.JoinCriterion.Symmetric.fill' depends on axioms: [propext, Quot.sound]
+'Strong.JoinCriterion.outside_two' depends on axioms: [propext, Quot.sound]
+'Strong.JoinCriterion.Typing.arrow' depends on axioms: [propext, Quot.sound]
+'Strong.JoinCriterion.Typing.bracket' depends on axioms: [propext, Quot.sound]
+'Strong.JoinCriterion.Typing.preserve' depends on axioms: [propext, Quot.sound]
+'Strong.JoinCriterion.Typing.incompatible' depends on axioms: [propext, Quot.sound]
+'Strong.JoinCriterion.early_S' depends on axioms: [propext, Quot.sound]
+'Strong.JoinCriterion.ImageOf' does not depend on any axioms
+'Strong.JoinCriterion.ThreeCover' does not depend on any axioms
+'Strong.JoinCriterion.uniform_cover' depends on axioms: [propext, Quot.sound]
+'Strong.JoinCriterion.ThreeCover.chain' depends on axioms: [propext, Quot.sound]
+'Strong.JoinCriterion.forced_S' depends on axioms: [propext, Quot.sound]
+'Strong.JoinCriterion.only_S' depends on axioms: [propext, Quot.sound]
+'Strong.JoinCriterion.optimal_hits' depends on axioms: [propext, Quot.sound]

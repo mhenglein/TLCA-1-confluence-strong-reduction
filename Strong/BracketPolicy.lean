@@ -56,6 +56,11 @@ theorem original {a b} : WithBracket David.block a b ↔ David.Aux true a b := b
 
 variable {B : Nat → Term → Term}
 
+/-- Application of policy paths needs only the two context rules. -/
+theorem WithBracket.app {u v w z} (p : Star (WithBracket B) u v) (q : Star (WithBracket B) w z) :
+    Star (WithBracket B) (u ◇ w) (v ◇ z) :=
+  (Star.lift (· ◇ w) WithBracket.left p).trans (Star.lift (v ◇ ·) WithBracket.right q)
+
 theorem basis (B : Nat → Term → Term) : Basis (WithBracket B) where
   head := by
     intro u v h
@@ -64,9 +69,7 @@ theorem basis (B : Nat → Term → Term) : Basis (WithBracket B) where
     | k => exact .single .k
     | s => exact .single .s
     | app _ ih => exact Star.lift (· ◇ _) WithBracket.left ih
-  app := by
-    intro u v w z p q
-    exact (Star.lift (· ◇ w) WithBracket.left p).trans (Star.lift (v ◇ ·) WithBracket.right q)
+  app := WithBracket.app
 
 /-- Derive failure from the equations and the single failed fresh test. -/
 theorem fails_by_criterion : ¬ Confluent (David.Aux true) :=
@@ -81,7 +84,7 @@ theorem optimize {x a u} (p : Choice x a u) :
   | k fresh => rw [br_fresh fresh]; exact .refl
   | eta fresh => rw [br_eta fresh]; exact .refl
   | @pair a b u v _ _ ih ig =>
-    refine ((basis B).app ((basis B).app (.refl (a := S)) ih) ig).trans ?_
+    refine (WithBracket.app (WithBracket.app (.refl (a := S)) ih) ig).trans ?_
     rw [br]
     split
     · next h => rw [br_fresh h.1, br_fresh h.2]; exact .single .merge

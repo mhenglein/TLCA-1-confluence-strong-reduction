@@ -14,22 +14,6 @@ def FromPlain (A : Nat → Term → Term) : Prop :=
 namespace FromPlain
 variable {A : Nat → Term → Term}
 
-private theorem applyBlock (x : Nat) (t u : Term) :
-    Star (WithBracket A) (block x t ◇ u) (subst x u t) := by
-  induction t with
-  | var y =>
-    by_cases h : x = y
-    · simp [block, subst, h]; exact .single .i
-    · simp [block, subst, h]; exact .single .k
-  | app a b ia ib =>
-    rw [block, subst]
-    split
-    · next h =>
-        rw [subst_fresh h.1, subst_fresh h.2]
-        exact .single .k
-    · exact .cons .s ((basis A).app ia ib)
-  | _ => exact .single .k
-
 private theorem under (prep : FromPlain A) (x : Nat) {a b}
     (h : Star (WithBracket A) a b) : Star (WithBracket A) (block x a) (A x b) :=
   (prep x a).trans (Star.lift (A x) (WithBracket.abs x) h)
@@ -42,9 +26,9 @@ private theorem lastHole {x a b} (ax : occ x a = false) (bx : occ x b = false) :
 private theorem first (grow : Star (WithBracket A) S sMark) {p x z}
     (px : occ x p = false) (pz : occ z p = false) (xz : x ≠ z) :
     Star (WithBracket A) (S ◇ p) (block x (block z (sBody p (var x) z))) := by
-  refine ((basis A).app grow .refl).trans ?_
+  refine (WithBracket.app grow .refl).trans ?_
   rw [← s_first px pz xz]
-  exact applyBlock 0 _ p
+  exact apply_choice (Choice.plain 0 _) p
 
 theorem partialS (prep : FromPlain A) (grow : Star (WithBracket A) S sMark)
     {p x} (px : occ x p = false) :
@@ -60,9 +44,9 @@ theorem split (prep : FromPlain A) (grow : Star (WithBracket A) S sMark)
   let y := max (bound p) x + 1
   have py : occ y p = false := occ_bound (by unfold y; omega)
   have yx : y ≠ x := by unfold y; omega
-  refine ((basis A).app (first grow py px yx) .refl).trans (.trans ?_ (prep x _))
+  refine (WithBracket.app (first grow py px yx) .refl).trans (.trans ?_ (prep x _))
   rw [← s_second py px qx yx]
-  exact applyBlock y _ q
+  exact apply_choice (Choice.plain y _) q
 
 theorem bare (ok : Allowed A) (prep : FromPlain A) (grow : Star (WithBracket A) S sMark)
     (x : Nat) : Star (WithBracket A) S (A x (S ◇ var x)) := by
@@ -93,13 +77,13 @@ theorem lifting (ok : Allowed A) (prep : FromPlain A) (grow : Star (WithBracket 
   i := .single .i
   k := .single .k
   s := .single .s
-  app := (basis A).app
+  app := WithBracket.app
   bare := fun p => finish ok (bare ok prep grow _) p
   partialS := fun hx p => finish ok (partialS prep grow hx) p
   split := by
     intro x a b v p
-    refine finish ok (split prep grow (Minari.occ_br x a) (Minari.occ_br x b)) ?_
-    exact ((basis A).app (reapply (Choice.canonical x a)) (reapply (Choice.canonical x b))).trans p
+    refine finish ok (split prep grow ((Choice.canonical x a).fresh) ((Choice.canonical x b).fresh)) ?_
+    exact (WithBracket.app (reapply (Choice.canonical x a)) (reapply (Choice.canonical x b))).trans p
 
 theorem simulate (ok : Allowed A) (prep : FromPlain A) (grow : Star (WithBracket A) S sMark)
     {u v} (h : Step u v) : Star (WithBracket A) u v :=

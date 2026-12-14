@@ -37,8 +37,8 @@ theorem plain_aux (names : PlainNames A) {u v} (h : Aux true u v) (σ : Nat → 
   | s => exact .single .s
   | merge => exact .single .merge
   | shrink => exact .single .shrink
-  | left _ ih => exact (basis A).app (ih σ) .refl
-  | right _ ih => exact (basis A).app .refl (ih σ)
+  | left _ ih => exact WithBracket.app (ih σ) .refl
+  | right _ ih => exact WithBracket.app .refl (ih σ)
   | abs x _ ih => exact lift_plain names ih x σ
 
 theorem implement (names : PlainNames A) (grow : Star (WithBracket A) S sMark)
@@ -48,7 +48,7 @@ theorem implement (names : PlainNames A) (grow : Star (WithBracket A) S sMark)
   | refl => exact .refl
   | aux h => exact plain_aux names h σ
   | expand => exact grow
-  | app _ _ i j => exact (basis A).app (i σ) (j σ)
+  | app _ _ i j => exact WithBracket.app (i σ) (j σ)
   | lift x _ i => exact lift_plain names i x σ
   | trans _ _ i j => exact (i σ).trans (j σ)
 

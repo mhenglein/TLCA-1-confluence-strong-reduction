@@ -31,10 +31,29 @@ run_cmd do
     [``Strong.Minari.cut, ``Strong.Minari.J.extract, ``Strong.Minari.invert, ``Strong.Minari.Head.factor]
     [``Strong.David.confluence, ``Strong.David.diamond]
   checkRoute ``Strong.David.confluence
-    [``Strong.David.diamond, ``Strong.David.mark_step, ``Strong.David.Dev.project]
-    [``Strong.Minari.confluence, ``Strong.Minari.cut]
-  checkRoute ``Strong.David.same_equations [``Strong.David.Aux.sound]
+    [``Strong.David.diamond, ``Strong.David.mark_step, ``Strong.David.Dev.project, ``Strong.David.devReadback, ``Strong.David.Code.unique]
+    [``Strong.Minari.confluence, ``Strong.Minari.cut, ``Strong.David.repaired_transfer]
+  checkRoute ``Strong.David.diamond
+    [``Strong.David.app_beta, ``Strong.David.abs_eta, ``Strong.David.Dev.align,
+     ``Strong.David.Dev.sub, ``Strong.David.Dev.fresh, ``Strong.David.mass_block]
+    (``Strong.Minari.cut :: endpoints)
+  checkRoute ``Strong.David.same_equations
+    [``Strong.David.into_aux, ``Strong.David.block_to_br_eta, ``Strong.David.Aux.sound]
     (``Strong.David.diamond :: ``Strong.Minari.cut :: endpoints)
+  checkRoute ``Strong.David.repaired_transfer
+    [``Strong.David.same_equations, ``Strong.David.mark_zigzag, ``Strong.David.diamond,
+     ``Strong.David.devReadback, ``Strong.David.Code.unique, ``Strong.David.Dev.project,
+     ``Strong.David.Dev.aux, ``Strong.David.Code.shrink]
+    ([``Strong.Minari.cut, ``Strong.David.Peak.not_confluent, ``Strong.David.Peak.not_commute,
+      ``Strong.David.Peak.eta43_not_confluent, ``Strong.David.Peak.both_marks_needed] ++ endpoints)
+  checkRoute ``Strong.David.Peak.not_commute
+    [``Strong.David.Peak.beta_path, ``Strong.David.Peak.eta_path,
+     ``Strong.David.Peak.middle_step, ``Strong.David.Peak.normal_right]
+    ([``Strong.David.Peak.not_confluent, ``Strong.David.Peak.eta43_not_confluent] ++ endpoints)
+  checkRoute ``Strong.David.Peak.both_marks_needed
+    [``Strong.David.Peak.to_var, ``Strong.David.Peak.to_other, ``Strong.David.Peak.normal_var, ``Strong.David.Peak.normal_right]
+    ([``Strong.David.repaired_transfer, ``Strong.David.Peak.not_confluent,
+      ``Strong.David.diamond, ``Strong.Minari.cut] ++ endpoints)
   checkRoute ``Strong.David.confluence_via_auxiliary
     [``Strong.David.repaired_transfer, ``Strong.David.same_equations,
      ``Strong.David.Dev.aux, ``Strong.David.Code.shrink, ``Strong.David.diamond] endpoints
@@ -75,10 +94,18 @@ run_cmd do
     [``Strong.JoinCriterion.expansion_confluence, ``Strong.JoinCriterion.three_grow,
      ``Strong.David.confluence] [``Strong.Minari.cut, ``Strong.Minari.confluence,
       ``Strong.JoinCriterion.one_name_confluence, ``Strong.JoinCriterion.criterion]
+  -- The policy fork and numerical bounds require neither conversion nor typing.
+  let noTransfer := [``Strong.Step, ``Strong.Converts, ``Strong.Minari.Head,
+    ``Strong.JoinCriterion.sound, ``Strong.JoinCriterion.equations, ``Strong.JoinCriterion.Minimum.obstruction, ``Strong.JoinCriterion.expand_simulation,
+    ``Strong.JoinCriterion.uniform_confluence, ``Strong.JoinCriterion.three_confluence] ++ direct
+  let lower := [``Strong.JoinCriterion.Typing.preserve, ``Strong.JoinCriterion.uniform, ``Strong.JoinCriterion.three] ++ noTransfer
+  checkRoute ``Strong.JoinCriterion.Minimum.obstruction_fork
+    [``Strong.JoinCriterion.optimize, ``Strong.JoinCriterion.WithBracket.abs, ``Strong.JoinCriterion.WithBracket.app, ``Strong.br_eta, ``Strong.br_fresh] lower
+  checkRoute ``Strong.JoinCriterion.minimum_separated
+    [``Strong.JoinCriterion.Minimum.guard_step, ``Strong.JoinCriterion.Minimum.obstruction_fork, ``Strong.JoinCriterion.chain_or_test,
+     ``Strong.JoinCriterion.chain_or_large_hit, ``Strong.JoinCriterion.Chain.separated] lower
   checkRoute ``Strong.JoinCriterion.minimum_three
-    [``Strong.JoinCriterion.Minimum.guard_step, ``Strong.JoinCriterion.Minimum.obstruction,
-     ``Strong.JoinCriterion.chain_or_test, ``Strong.JoinCriterion.equations]
-    (``Strong.JoinCriterion.three_confluence :: ``Strong.JoinCriterion.expand_simulation :: direct)
+    [``Strong.JoinCriterion.minimum_separated, ``Strong.JoinCriterion.Separated.three] lower
   checkRoute ``Strong.JoinCriterion.stalled_not_confluent
     [``Strong.JoinCriterion.stalled_paths, ``Strong.David.Peak.not_confluent]
     (``Strong.JoinCriterion.three_confluence :: direct)
@@ -89,8 +116,9 @@ run_cmd do
   checkRoute ``Strong.JoinCriterion.FromPlain.simulate
     [``Strong.JoinCriterion.FromPlain.bare, ``Strong.JoinCriterion.FromPlain.partialS,
      ``Strong.JoinCriterion.FromPlain.split, ``Strong.JoinCriterion.Lifting.simulate,
-     ``Strong.JoinCriterion.Frame.cancel, ``Strong.David.block_open]
-    (``Strong.JoinCriterion.expansion_simulates :: direct)
+     ``Strong.JoinCriterion.Frame.cancel, ``Strong.David.block_open,
+     ``Strong.JoinCriterion.apply_choice, ``Strong.Choice.fresh]
+    (``Strong.Minari.Head :: ``Strong.JoinCriterion.expansion_simulates :: direct)
   checkRoute ``Strong.JoinCriterion.uniform_simulates
     [``Strong.JoinCriterion.FromPlain.simulate, ``Strong.JoinCriterion.uniform_from_plain,
      ``Strong.JoinCriterion.uniform_grow]
@@ -107,12 +135,27 @@ run_cmd do
     [``Strong.JoinCriterion.all_fresh, ``Strong.JoinCriterion.minimum_three]
     (``Strong.JoinCriterion.uniform_confluence :: ``Strong.JoinCriterion.uniform_orbits :: direct)
   checkRoute ``Strong.JoinCriterion.minimum_orbits
-    [``Strong.JoinCriterion.minimum_mass, ``Strong.JoinCriterion.mass_relabel,
-     ``Strong.JoinCriterion.chain_or_test, ``Strong.JoinCriterion.Minimum.obstruction]
-    (``Strong.JoinCriterion.uniform :: ``Strong.JoinCriterion.three ::
-     ``Strong.JoinCriterion.expand_simulation :: direct)
+    [``Strong.JoinCriterion.minimum_mass, ``Strong.JoinCriterion.minimum_separated, ``Strong.JoinCriterion.outside_two,
+     ``Strong.JoinCriterion.mass_relabel, ``Strong.JoinCriterion.Minimum.obstruction_fork] lower
+  checkRoute ``Strong.JoinCriterion.early_S
+    [``Strong.JoinCriterion.Minimum.obstruction_fork, ``Strong.JoinCriterion.Typing.incompatible, ``Strong.JoinCriterion.Typing.bracket, ``Strong.JoinCriterion.Typing.preserve]
+    (``Strong.JoinCriterion.uniform :: ``Strong.JoinCriterion.minimum_mass :: noTransfer)
+  checkRoute ``Strong.JoinCriterion.forced_S
+    [``Strong.JoinCriterion.early_S, ``Strong.JoinCriterion.ThreeCover.chain, ``Strong.JoinCriterion.outside_two] (``Strong.JoinCriterion.uniform :: noTransfer)
+  checkRoute ``Strong.JoinCriterion.optimal_hits
+    [``Strong.JoinCriterion.forced_S, ``Strong.JoinCriterion.only_S, ``Strong.JoinCriterion.Symmetric.fill, ``Strong.JoinCriterion.prefix_relabel, ``Strong.JoinCriterion.all_fresh]
+    (``Strong.JoinCriterion.uniform_cover :: noTransfer)
   checkRoute ``Strong.JoinCriterion.three_via_opening
     [``Strong.JoinCriterion.three_from_plain, ``Strong.JoinCriterion.FromPlain.confluence,
      ``Strong.JoinCriterion.three_grow, ``Strong.David.confluence]
     [``Strong.JoinCriterion.three_plain, ``Strong.JoinCriterion.three_confluence,
      ``Strong.JoinCriterion.implement, ``Strong.Minari.confluence]
+
+-- Count reachable project declarations in values, including generated
+-- helpers and private names. Exclude the root itself.
+run_cmd do
+  for root in [``Strong.JoinCriterion.minimum_three, ``Strong.JoinCriterion.minimum_mass,
+               ``Strong.JoinCriterion.minimum_orbits, ``Strong.JoinCriterion.uniform_orbits,
+               ``Strong.JoinCriterion.uniform_confluence, ``Strong.David.repaired_transfer] do
+    let deps ← localDependencies root
+    IO.println s!"Project dependencies of {root}: {deps.toList.length - 1}"
